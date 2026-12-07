@@ -245,17 +245,17 @@
 
   function draftsList(lang) {
     const t = copy(lang);
-    const drafts = root.TAI_TASK_DRAFTS.list();
+    const drafts = root.TAI_TASK_DRAFTS.list(true);
     if (!drafts.length) return `<p>${esc(t.empty)}</p><a class="sd-link" href="#/courses?view=practice">${esc(t.practice)}</a>`;
     const tasks = root.TAI_CURRICULUM.locales[lang].firstSampleTasks;
-    return `<ul>${drafts.map(({id,updatedAt}) => {
+    return `<ul>${drafts.map(({id,updatedAt,recoveryOnly}) => {
       const date = new Date(updatedAt);
       let stamp = '';
       if (Number.isFinite(date.getTime())) {
         const time = new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
         stamp = `<time datetime="${date.toISOString()}">${esc(t.saved)} ${esc(time)}</time>`;
       }
-      return `<li><a href="#/task/${id}?resume=1">${esc(tasks[id].title)}</a>${stamp}</li>`;
+      return `<li><a href="#/task/${id}?resume=1">${esc(tasks[id].title)}${recoveryOnly ? ' · ' + esc(root.TAI_TASK_RECOVERY.copy(lang)[6]) : ''}</a>${stamp}</li>`;
     }).join('')}</ul>`;
   }
 

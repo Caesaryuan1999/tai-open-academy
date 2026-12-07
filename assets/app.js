@@ -34,7 +34,7 @@
  function getForum(){return globalThis.TAI_FORUM?(openForum||(openForum=TAI_FORUM.create({...v8Context(),legacy:getCommunity,notify,download:downloadText,rerender:()=>render({keepScroll:true})}))):null;}
  function getCommunity(){return globalThis.TAI_V8_COMMUNITY?(v8Community||(v8Community=TAI_V8_COMMUNITY.create(v8Context()))):null;}
  const at=k=>e(getAcademics().label(k));
- const taskUndo={};let catalogLimit=6;
+ let catalogLimit=6;
  function getPlayground(){return playground||(playground=TAI_PLAYGROUND.create({lang:()=>state.lang,escape:e,icon}));}
  function getEffects(){return effects||(effects=TAI_EFFECTS.create({lang:()=>state.lang,escape:e,icon}));}
  function getLearning(){return learning||(learning=TAI_LEARNING.create({lang:()=>state.lang,escape:e,icon,onChange:()=>{if(['ai','ai-demo'].includes(state.route.page))render({keepScroll:true});}}));}
@@ -47,11 +47,59 @@
   return TAI_PRACTICE.hasWork(data)&&!LANGUAGES.some(lang=>data.draft.trim()===TAI_V8_ACADEMICS.template(lang,id).trim());
  }
  const unsavedTasks=new Set();
- function saveTask(){
-  const id=state.route.id, data=taskData(id), result=TAI_TASK_DRAFTS.save(id,data);
-  if(result==='saved'||result==='ready'||!TAI_TASK_DRAFTS.hasData(data))unsavedTasks.delete(id);
+ const batchResults=new Map();
+ const batchCopy={
+  zh:['本次草稿保存结果','已保存','保存失败，请重试或下载草稿','另一页面已更改，请查看两份草稿','尚未保存','重试未保存的草稿'],
+  en:['Draft saving results','Saved','Save failed. Retry or download your draft','Another tab made changes. Review both copies','Not saved yet','Retry unsaved drafts'],
+  fr:['Enregistrement des brouillons','Enregistré','Échec. Réessayez ou téléchargez le brouillon','Un autre onglet a apporté des modifications. Vérifiez les deux copies','En attente','Réessayer les brouillons en attente'],
+  es:['Guardado de borradores','Guardado','Error. Reintenta o descarga el borrador','Otra pestaña hizo cambios. Revisa ambas copias','Pendiente','Reintentar los borradores pendientes'],
+  ru:['Сохранение черновиков','Сохранён','Не удалось сохранить. Повторите попытку или скачайте черновик','Другая вкладка внесла изменения. Сверьте обе копии','Ещё не сохранён','Повторить сохранение черновиков'],
+  ar:['نتائج حفظ المسودات','تم الحفظ','تعذّر الحفظ. أعد المحاولة أو نزّل المسودة','أُجريت تغييرات في علامة تبويب أخرى. راجع النسختين','لم تُحفظ بعد','إعادة محاولة حفظ المسودات']
+ };
+ const hasTaskWork=(id,data)=>TAI_TASK_DRAFTS.hasData(data)||!!TAI_TASK_DRAFTS.previous(id);
+ function persistTask(id,data,displaced){
+  const result=TAI_TASK_DRAFTS.save(id,data,displaced);
+  const rejected=result==='conflict'||result==='failed';
+  const retained=hasTaskWork(id,rejected&&displaced!==undefined?taskState[id]:data);
+  if(result==='saved'||result==='ready'||!retained)unsavedTasks.delete(id);
   else unsavedTasks.add(id);
+  if(batchResults.has(id)){
+   if(retained)batchResults.set(id,result==='ready'?'saved':result);
+   else batchResults.delete(id);
+  }
+  return result;
+ }
+ function saveTask(){
+  persistTask(state.route.id,taskData(state.route.id));
   syncTaskSaving();
+ }
+ function savePendingDrafts(retry=false){
+  if(!retry){
+   batchResults.clear();
+   for(const [id,data] of Object.entries(taskState))if(hasTaskWork(id,data))batchResults.set(id,'off');
+  }
+  const enabled=TAI_TASK_DRAFTS.setEnabled(true);
+  for(const [id,status] of batchResults){
+   if(retry&&(status==='saved'||status==='conflict'))continue;
+   if(enabled)persistTask(id,taskState[id]);
+   else {batchResults.set(id,'failed');unsavedTasks.add(id);}
+  }
+  syncTaskSaving(!enabled);
+ }
+ function showBatchResults(){
+  const panel=document.getElementById('task-save-batch');
+  if(!panel)return;
+  const copy=batchCopy[state.lang]||batchCopy.en;
+  const labels={saved:1,failed:2,conflict:3,off:4};
+  const rows=Array.from(batchResults,([id,result])=>{
+   if(TAI_TASK_DRAFTS.details(id).status==='conflict'){result='conflict';batchResults.set(id,result);}
+   const title=e(sampleTask(id).title);
+   return `<li data-save-task="${id}" data-save-result="${result}">${result==='saved'?title:`<a href="#/task/${id}?settings=drafts">${title}</a>`} · ${e(copy[labels[result]])}</li>`;
+  }).join('');
+  panel.hidden=!rows;
+  const list=panel.querySelector('ul');
+  if(list.innerHTML!==rows)list.innerHTML=rows;
+  document.getElementById('task-save-retry').hidden=!Array.from(batchResults.values()).some(s=>s==='off'||s==='failed');
  }
  window.addEventListener('beforeunload',event=>{
   if(unsavedTasks.size){event.preventDefault();event.returnValue='';}
@@ -67,7 +115,11 @@
   let note=copy[labels[status]??3];
   if((status==='saved'||status==='restored')&&info.updatedAt)note+=' · '+new Intl.DateTimeFormat(state.lang,{dateStyle:'short',timeStyle:'short'}).format(info.updatedAt);
   if(message.textContent!==note)message.textContent=note;
-  document.getElementById('task-load-local').hidden=status!=='conflict';
+  document.getElementById('task-load-local').hidden=info.status!=='conflict';
+  const recover=document.querySelector('[data-action="task-undo"]'), hint=document.getElementById('task-recovery-hint');
+  const available=!!TAI_TASK_DRAFTS.previous(id);
+  if(recover&&hint){recover.hidden=!available;hint.hidden=!available;}
+  showBatchResults();
  }
  function taskSavingPanel(){
   const copy=taskCopy();
@@ -76,6 +128,7 @@
    <p class="help" id="task-save-privacy">${e(copy[9])}</p>
    <p class="help" id="task-save-status" role="status"></p>
    <button type="button" id="task-load-local" class="text-link" data-action="task-load-local" hidden>${e(copy[8])}</button>
+   <div id="task-save-batch" hidden><div role="status"><strong>${e(batchCopy[state.lang][0])}</strong><ul></ul></div><button id="task-save-retry" type="button" class="text-link" data-action="task-save-retry" hidden>${e(batchCopy[state.lang][5])}</button></div>
    ${TAI_STUDY_DESK.editorSettings(state.lang)}
   </div>`;
  }
@@ -88,7 +141,7 @@
   const baseline=document.querySelector('[data-action="task-baseline"]');
   baseline.disabled=!TAI_PRACTICE.hasWork(d)||!!d.before;
  }
- function publicTask(id){const task=sampleTask(id);const data=taskData(id);return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="#/public">${icon('back')}${ct('publicNav')}</a><p class="eyebrow">TAI / OPEN TASK · ${e(id.toUpperCase())}</p><h1>${e(task.title)}</h1><p id="source-${id}-outcome" tabindex="-1">${e(task.outcome)}</p><button type="button" data-action="task-edit" class="btn task-editor-jump">${e(taskCopy()[0])}${icon('arrow')}</button>${id==='c13'?`<a class="studio-inline" href="#/studio/c13">${e(studyText().studio)}${icon('arrow')}</a>`:''}</div><section class="wrap task-workspace section"><article><div class="notice" id="source-${id}-scope" tabindex="-1">${icon('info')}<p>${e(TAI_TASK_SCOPE.locales[state.lang][id==='c21'?'guardian':'adult'])}</p></div><section class="depth-source" id="source-${id}-step-1" tabindex="-1"><h2>${e(taskCopy()[12])} · ${e(TAI_PRACTICE.label(state.lang,0))}</h2><p>${e(task.steps[0])}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,1))}</p></section><h2>${vt('steps')}</h2><ol class="task-steps" start="2">${task.steps.slice(1).map((step,i)=>`<li id="source-${id}-step-${i+2}" tabindex="-1">${e(step)}</li>`).join('')}</ol><h2 id="source-${id}-criteria" tabindex="-1">${vt('checks')}</h2><div class="task-checks">${task.checks.map((item,i)=>`<label><input type="checkbox" data-task-check="${i}" ${TAI_PRACTICE.hasWork(data)?'':'disabled'} ${data.checks.includes(i)?'checked':''}><span>${e(item)}</span></label>`).join('')}</div><p class="task-counter" id="task-counter" role="status">${e(TAI_PRACTICE.summary(state.lang,data,task.checks.length))}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,12))}</p></article><aside class="task-draft"><details class="task-source-inline"><summary>${e(TAI_PRACTICE.label(state.lang,0))}</summary><p>${e(task.steps[0])}</p><button type="button" data-action="task-edit" class="text-link">${e(taskCopy()[0])}</button></details><label for="task-draft-input"><h2>${vt('draft')}</h2></label><textarea id="task-draft-input" maxlength="8000" rows="12" aria-describedby="task-draft-hint">${e(data.draft)}</textarea><p class="help" id="task-draft-hint">${e(taskCopy()[11])}</p>${taskSavingPanel()}${id==='c13'?TAI_FILM_STUDIO.editorRubric(state.lang):''}<div class="v8-task-tools"><button class="btn secondary" data-action="task-template">${at(data.draft?'replaceTemplate':'template')}</button>${taskUndo[id]?`<button class="btn secondary" data-action="task-undo">${at('undo')}</button>`:''}</div>${TAI_PRACTICE.record(state.lang,data,e)}<div class="form-actions"><button class="btn" data-action="task-download" ${TAI_PRACTICE.hasWork(data)?'':'disabled'}>${icon('download')}${vt('download')}</button><button class="btn secondary" data-action="task-reset">${at('resetAll')}</button></div><h3>${vt('next')}</h3>${id==='c13'?TAI_FILM_STUDIO.editorNavigation(state.lang,state.route.lesson):`<p>${e(task.next)}</p><div class="v8-task-next">${id==='c21'?actionLink(x().primary,'#/apply?course=c21',true):actionLink(t('navCourses'),'#/courses/'+id,true)}${id!=='c21'?actionLink(getAcademics().label('taskAI'),'#/ai?course='+id,true):''}</div>${id!=='c21'?`<p class="help">${at('taskTransferNote')}</p>`:''}`}</aside></section></main>`;}
+ function publicTask(id){const task=sampleTask(id);const data=taskData(id);return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="#/public">${icon('back')}${ct('publicNav')}</a><p class="eyebrow">TAI / OPEN TASK · ${e(id.toUpperCase())}</p><h1>${e(task.title)}</h1><p id="source-${id}-outcome" tabindex="-1">${e(task.outcome)}</p><button type="button" data-action="task-edit" class="btn task-editor-jump">${e(taskCopy()[0])}${icon('arrow')}</button>${id==='c13'?`<a class="studio-inline" href="#/studio/c13">${e(studyText().studio)}${icon('arrow')}</a>`:''}</div><section class="wrap task-workspace section"><article><div class="notice" id="source-${id}-scope" tabindex="-1">${icon('info')}<p>${e(TAI_TASK_SCOPE.locales[state.lang][id==='c21'?'guardian':'adult'])}</p></div><section class="depth-source" id="source-${id}-step-1" tabindex="-1"><h2>${e(taskCopy()[12])} · ${e(TAI_PRACTICE.label(state.lang,0))}</h2><p>${e(task.steps[0])}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,1))}</p></section><h2>${vt('steps')}</h2><ol class="task-steps" start="2">${task.steps.slice(1).map((step,i)=>`<li id="source-${id}-step-${i+2}" tabindex="-1">${e(step)}</li>`).join('')}</ol><h2 id="source-${id}-criteria" tabindex="-1">${vt('checks')}</h2><div class="task-checks">${task.checks.map((item,i)=>`<label><input type="checkbox" data-task-check="${i}" ${TAI_PRACTICE.hasWork(data)?'':'disabled'} ${data.checks.includes(i)?'checked':''}><span>${e(item)}</span></label>`).join('')}</div><p class="task-counter" id="task-counter" role="status">${e(TAI_PRACTICE.summary(state.lang,data,task.checks.length))}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,12))}</p></article><aside class="task-draft"><details class="task-source-inline"><summary>${e(TAI_PRACTICE.label(state.lang,0))}</summary><p>${e(task.steps[0])}</p><button type="button" data-action="task-edit" class="text-link">${e(taskCopy()[0])}</button></details><label for="task-draft-input"><h2>${vt('draft')}</h2></label><textarea id="task-draft-input" maxlength="8000" rows="12" aria-describedby="task-draft-hint">${e(data.draft)}</textarea><p class="help" id="task-draft-hint">${e(taskCopy()[11])}</p>${taskSavingPanel()}${id==='c13'?TAI_FILM_STUDIO.editorRubric(state.lang):''}<div class="v8-task-tools"><button class="btn secondary" data-action="task-template">${at(data.draft?'replaceTemplate':'template')}</button><button class="btn secondary" data-action="task-undo" aria-describedby="task-recovery-hint" hidden>${e(TAI_TASK_RECOVERY.copy(state.lang)[4])}</button></div><p class="help" id="task-recovery-hint" hidden>${e(TAI_TASK_RECOVERY.copy(state.lang)[5])}</p>${TAI_PRACTICE.record(state.lang,data,e)}<div class="form-actions"><button class="btn" data-action="task-download" ${TAI_PRACTICE.hasWork(data)?'':'disabled'}>${icon('download')}${vt('download')}</button><button class="btn secondary" data-action="task-reset">${at('resetAll')}</button></div><h3>${vt('next')}</h3>${id==='c13'?TAI_FILM_STUDIO.editorNavigation(state.lang,state.route.lesson):`<p>${e(task.next)}</p><div class="v8-task-next">${id==='c21'?actionLink(x().primary,'#/apply?course=c21',true):actionLink(t('navCourses'),'#/courses/'+id,true)}${id!=='c21'?actionLink(getAcademics().label('taskAI'),'#/ai?course='+id,true):''}</div>${id!=='c21'?`<p class="help">${at('taskTransferNote')}</p>`:''}`}</aside></section></main>`;}
 
  let videoTime=0,videoWasPlaying=false;
  const xt=k=>e(x()[k]);
@@ -284,15 +337,29 @@
    const editor=document.getElementById('task-draft-input');
    editor.focus({preventScroll:true});editor.scrollIntoView({block:'start'});return;
   }
+  if(action==='task-save-retry'&&state.route.page==='task'){savePendingDrafts(true);return;}
   if(action==='task-load-local'&&state.route.page==='task'){
    const id=state.route.id;
-   taskUndo[id]=TAI_V8_ACADEMICS.snapshotTask(taskData(id));
-   taskState[id]=TAI_TASK_DRAFTS.accept(id);
+   const saved=TAI_TASK_DRAFTS.accept(id,taskData(id));
+   if(!saved){syncTaskSaving(true);return;}
+   taskState[id]=saved;
+   if(batchResults.has(id)){
+    if(TAI_TASK_DRAFTS.details(id).status==='failed')batchResults.set(id,'failed');
+    else if(hasTaskWork(id,taskState[id]))batchResults.set(id,'saved');
+    else batchResults.delete(id);
+   }
    unsavedTasks.delete(id);
    render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;
   }
-  if(action==='task-template'&&state.route.page==='task'){const id=state.route.id;taskUndo[id]=TAI_V8_ACADEMICS.snapshotTask(taskData(id));taskData(id).draft=TAI_V8_ACADEMICS.template(state.lang,id);taskData(id).checks=[];saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
-  if(action==='task-undo'&&state.route.page==='task'&&taskUndo[state.route.id]){taskState[state.route.id]=taskUndo[state.route.id];delete taskUndo[state.route.id];saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
+  if(state.route.page==='task'&&['task-reset','task-template','task-undo'].includes(action)){
+   const id=state.route.id;
+   const change=TAI_TASK_RECOVERY.prepare(action,id,state.lang,taskData(id));
+   if(!change)return;
+   const status=persistTask(id,change.next,change.displaced);
+   if(status==='conflict'||status==='failed'){syncTaskSaving();return;}
+   taskState[id]=change.next;
+   render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;
+  }
   if(action==='catalog-view'){
    const view=control.dataset.view;
    if((view!=='all'&&view!=='practice')||view===state.filters.view)return;
@@ -306,7 +373,6 @@
   if(action==='billing'){commerceState.annual=control.dataset.period==='annual';render({keepScroll:true});document.querySelector(`[data-action="billing"][data-period="${control.dataset.period}"]`)?.focus({preventScroll:true});return;}
   if(action==='task-baseline'&&state.route.page==='task'){const d=taskData(state.route.id);if(TAI_PRACTICE.hasWork(d)&&!d.before){d.before=d.draft;saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});notify(TAI_PRACTICE.label(state.lang,9));}return;}
   if(action==='task-download'&&state.route.page==='task'){const id=state.route.id;const task=sampleTask(id);const d=taskData(id);downloadText('TAI-'+id+'-draft.txt',TAI_PRACTICE.exportText(state.lang,task,d));unsavedTasks.delete(id);return;}
-  if(action==='task-reset'&&state.route.page==='task'){const d=taskData(state.route.id);if(d.draft||d.reference||d.reason||d.before||d.checks.length){taskUndo[state.route.id]=TAI_V8_ACADEMICS.snapshotTask(d);taskState[state.route.id]=TAI_TASK_DRAFTS.empty();saveTask();}render({keepScroll:true});document.getElementById('task-draft-input')?.focus();return;}
   if(action==='quote-download'&&commerceState.order){const q=commerceState.order;downloadText('TAI-pilot-preview.txt','TAI Open Academy\n'+v('quoteNotice')+'\n'+(q.kind==='recorded'?cm().filmRecordedTitle:cm().plans.find(p=>p.id==='studio').name)+'\n'+courseName(q.courseId)+'\n'+v('pilotScopeNotice')+'\nUSD '+q.amount+'\n'+(q.kind==='mentor'?v('pilotIncludes'):cm().filmRecordedBody)+'\n'+v('quoteTax'));return;}
   if(action==='choose-plan'){openCheckout(control.dataset.plan,control.dataset.course);return;}
   if(action==='video-retry'){const video=document.getElementById('open-class-video');if(video){video.load();video.focus({preventScroll:true});}return;}
@@ -352,9 +418,10 @@
   if(el.id==='task-local-save'&&state.route.page==='task'){
    const requested=el.checked;
    if(!requested&&!window.confirm(taskCopy()[9])){syncTaskSaving();return;}
-   if(!TAI_TASK_DRAFTS.setEnabled(requested)){syncTaskSaving(true);return;}
-   if(requested)saveTask();
+   if(requested)savePendingDrafts();
    else {
+    batchResults.clear();
+    if(!TAI_TASK_DRAFTS.setEnabled(false)){syncTaskSaving(true);return;}
     for(const [id,data] of Object.entries(taskState))if(TAI_TASK_DRAFTS.hasData(data))unsavedTasks.add(id);
     syncTaskSaving();
    }
@@ -375,7 +442,20 @@
   if(form.id==='note-form'){const id=form.dataset.topic;const note=(state.noteDrafts[id]||'').trim();if(!note){notify(t('noteEmpty'));return;}state.notes[id]=[...(state.notes[id]||[]),note.slice(0,2000)];state.noteDrafts[id]='';document.getElementById('notes-list').innerHTML=notesList(id);document.getElementById('note-input').value='';notify(t('noteAdded'));return;}
 
  });
- window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(TAI_TASK_DRAFTS.prefix))syncTaskSaving();});
+ window.addEventListener('storage',event=>{
+  const prefix=TAI_TASK_DRAFTS.prefix;
+  if(event.key&&!event.key.startsWith(prefix))return;
+  if(!event.key||event.key===prefix+'enabled'){
+   if(!event.key||event.newValue===null)TAI_TASK_DRAFTS.forgetCopies();
+   batchResults.clear();
+   for(const [id,data] of Object.entries(taskState)){
+    if(!hasTaskWork(id,data))continue;
+    if(event.newValue!=='1')unsavedTasks.add(id);
+    else if(unsavedTasks.has(id))batchResults.set(id,'off');
+   }
+  }
+  syncTaskSaving();
+ });
  const routeHints={
   zh:['正在打开页面…','页面资源未能加载。','重试','回到首页'],
   en:['Opening page…','Some page resources could not load.','Retry','Home'],

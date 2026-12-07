@@ -153,12 +153,31 @@
     ar:{pendingTitle:'من هنا تتضح نقطة البداية.',pendingBody:'اختر هدفًا وفئة عمرية لعرض دورة مقترحة.',preview:'جرّب المهمة المجانية لهذا المسار',startTask:'ابدأ المهمة المجانية ذات الصلة',searchCountry:'تصفية البلدان أو المناطق',searchTimezone:'تصفية المناطق الزمنية',searchHint:'اكتب لتصفية القائمة أدناه. يبقى الخيار المحدد متاحًا.',recordedFormats:['دروس مسجلة · وفق وتيرتي','دروس مسجلة مع إرشاد مباشر','أحتاج إلى مساعدة في الاختيار']}
   };
   for(const language of Object.keys(COPY))Object.assign(COPY[language],V8_COPY[language]);
-  function previewTask(id,courses){
-    if(id==='c21'||id==='c22')return 'c21';
-    const course=Array.isArray(courses)?courses.find(item=>item.id===id):null;
-    if(course?.path==='film'||/^c1[3-6]$/.test(id||''))return 'c13';
-    if(course?.path==='fde'||/^c(?:1[7-9]|20)$/.test(id||''))return 'c17';
-    return 'c01';
+  const PREVIEW_COPY = {
+    zh:{exact:'本课免费任务',related:'同方向的免费练习',general:'这门课暂未提供专属免费任务。可以先看课程大纲，也可以选做下面的通用入门练习。',family:'这门课暂未提供适龄的主题任务。可以先看课程大纲。监护人也可以带孩子另做下面的家庭安全练习。',teen:'这门课暂未提供面向青少年的免费任务。请与监护人一起查看课程大纲中的学习目标和练习内容。',syllabus:'查看课程大纲',generalTask:'选做通用入门练习',familyTask:'监护人带领的安全练习',sample:'免费体验',outcome:'练习成果'},
+    en:{exact:'Free task from this course',related:'Related free practice',general:'This course has no dedicated free task yet. Explore the syllabus or try the optional general introduction below.',family:'There is no age-appropriate sample on this topic yet. Start with the syllabus. A guardian can also lead the separate family safety activity below.',teen:'There is no free task for teenagers in this course yet. Review its learning goals and activities with a guardian.',syllabus:'View the course syllabus',generalTask:'Optional general introduction',familyTask:'Guardian-led safety practice',sample:'Free practice',outcome:'Practice outcome'},
+    fr:{exact:'Exercice gratuit de ce cours',related:'Exercice gratuit sur un sujet voisin',general:'Ce cours ne propose pas encore d’exercice gratuit spécifique. Consultez le programme ou essayez l’initiation générale facultative ci-dessous.',family:'Aucun exercice sur ce thème n’est encore adapté à cet âge. Consultez le programme. Un adulte responsable peut aussi guider l’activité de sécurité en famille ci-dessous.',teen:'Ce cours ne propose pas encore d’exercice gratuit pour les adolescents. Avec un adulte responsable, consultez les objectifs et les activités du programme.',syllabus:'Consulter le programme du cours',generalTask:'Initiation générale facultative',familyTask:'Activité de sécurité guidée par un adulte',sample:'Exercice gratuit',outcome:'Résultat de l’exercice'},
+    ru:{exact:'Бесплатное задание этого курса',related:'Бесплатная практика по близкой теме',general:'Для курса пока нет отдельного бесплатного задания. Посмотрите программу или попробуйте необязательное вводное упражнение ниже.',family:'Для этого возраста пока нет задания по теме курса. Посмотрите программу. Также можно выполнить отдельное семейное упражнение по безопасности под руководством взрослого.',teen:'Для подростков в этом курсе пока нет бесплатного задания. Вместе с родителем или опекуном изучите цели и упражнения в программе курса.',syllabus:'Посмотреть программу курса',generalTask:'Необязательное вводное упражнение',familyTask:'Практика безопасности со взрослым',sample:'Бесплатная практика',outcome:'Результат упражнения'},
+    es:{exact:'Tarea gratuita de este curso',related:'Práctica gratuita de un tema afín',general:'Este curso aún no tiene una tarea gratuita propia. Consulta el programa o prueba la introducción general opcional que aparece abajo.',family:'Aún no hay una tarea de este tema adecuada para esta edad. Consulta el programa. Un adulto responsable también puede guiar la actividad de seguridad familiar que aparece abajo.',teen:'Este curso aún no tiene una tarea gratuita para adolescentes. Revisa los objetivos y las actividades del programa con un adulto responsable.',syllabus:'Ver el programa del curso',generalTask:'Introducción general opcional',familyTask:'Práctica de seguridad guiada por un adulto',sample:'Práctica gratuita',outcome:'Resultado de la práctica'},
+    ar:{exact:'المهمة المجانية لهذا المقرر',related:'تدريب مجاني في موضوع ذي صلة',general:'لا توجد حاليًا مهمة مجانية مخصصة لهذا المقرر. اطّلع على المنهج أو جرّب التدريب التمهيدي العام الاختياري أدناه.',family:'لا تتوفر حاليًا مهمة في هذا الموضوع تناسب هذه الفئة العمرية. ابدأ بالمنهج. ويمكن لوليّ الأمر أيضًا الإشراف على نشاط السلامة الأسري المنفصل أدناه.',teen:'لا توجد حاليًا مهمة مجانية للمراهقين في هذا المقرر. راجع أهداف المقرر وأنشطته مع وليّ الأمر.',syllabus:'عرض منهج المقرر',generalTask:'تدريب تمهيدي عام اختياري',familyTask:'تدريب على السلامة بإشراف وليّ الأمر',sample:'التدريب المجاني',outcome:'حصيلة التدريب'}
+  };
+  function previewFor(id,courses,age){
+    const course=(courses||root.TAI_CURRICULUM?.courses)?.find(item=>item.id===id);
+    if(id==='c21')return {kind:'exact',task:'c21'};
+    if(id==='c22'||age==='6-9'||age==='10-12')return {kind:'family',task:'c21'};
+    if(age==='13-17')return {kind:'teen'};
+    if(['c01','c13','c17'].includes(id))return {kind:'exact',task:id};
+    if(course?.directionId==='film'||id==='c05')return {kind:'related',task:'c13'};
+    if(course?.directionId==='fde')return {kind:'related',task:'c17'};
+    if(course?.directionId==='foundation'||id==='c04')return {kind:'related',task:'c01'};
+    return {kind:'general',task:'c01'};
+  }
+  function previewTask(id,courses,age){
+    if(!age&&!courses&&!root.TAI_CURRICULUM){
+      if(['c06','c14','c15','c16'].includes(id))return 'c13';
+      if(['c18','c19','c20'].includes(id))return 'c17';
+    }
+    return previewFor(id,courses,age).task||null;
   }
   function filterChoices(choices,query,selected){
     const term=String(query||'').trim().toLocaleLowerCase();
@@ -184,7 +203,8 @@
   function recommend(data,courses) {
     const index=Math.max(0,GOALS.indexOf(data.goalType));
     const child=data.role!=='organization'&&['6-9','10-12'].includes(data.age);
-    const preferred=child?(data.age==='6-9'?'c21':'c22'):['c01','c04','c13','c17'][index];
+    const childChoices=data.age==='6-9'?['c21','c21','c22','c21']:['c21','c03','c22','c01'];
+    const preferred=(child?childChoices:['c01','c04','c13','c17'])[index];
     const allowed=allowedCourses(data,courses);
     if(allowed.includes(preferred))return preferred;
     const fallback=child?'c01':['c01','c04','c05','c09'][index];
@@ -268,15 +288,35 @@
     }
     function reason() {
       const data=state.data;
-      const basic=state.manual?copy('reasonManual'):copy('reasonGoals')[Math.max(0,GOALS.indexOf(data.goalType))];
+      const learnerCourse=ctx.courses().find(course=>course.id===data.course);
+      const basic=state.manual?copy('reasonManual'):isMinor(data.age)?learnerCourse?.outcome:copy('reasonGoals')[Math.max(0,GOALS.indexOf(data.goalType))];
       const extra=data.role==='organization'?copy('reasonOrganization'):isMinor(data.age)?copy('reasonChild'):'';
-      return escape(basic)+(extra?`<br><br>${escape(extra)}`:'');
+      return [basic,extra].filter(Boolean).map(escape).join('<br><br>');
+    }
+    function sampleRecommendation() {
+      const {course,age}=state.data;
+      const {kind,task}=previewFor(course,ctx.courses(),age);
+      const words=PREVIEW_COPY[language()];
+      const sample=root.TAI_CURRICULUM.locales[language()].firstSampleTasks[task];
+      const alternative=['family','general','teen'].includes(kind);
+      const links=[];
+      if(alternative)links.push({title:words.syllabus,href:'#/courses/'+course});
+      if(sample){
+        const label=kind==='family'?words.familyTask:kind==='general'?words.generalTask:words[kind];
+        links.push({title:label+' · '+sample.title,href:'#/task/'+task});
+      }
+      return {kind,note:alternative?words[kind]:'',links,outcome:sample?.outcome};
+    }
+    function samplePreview(primaryClass) {
+      const preview=sampleRecommendation();
+      const links=preview.links.map((link,index)=>`<a class="${index?'text-link':primaryClass}" href="${escape(link.href)}">${escape(link.title)}${icon('arrow')}</a>`).join(' ');
+      return `<div data-preview-kind="${preview.kind}">${preview.note?`<p>${escape(preview.note)}</p>`:''}${links}${preview.outcome?`<p class="help">${escape(PREVIEW_COPY[language()].outcome)} · ${escape(preview.outcome)}</p>`:''}</div>`;
     }
     function learningStep() {
       const data=state.data;
       const allowed=allowedCourses(data,ctx.courses());
       const choices=ctx.courses().filter(course=>allowed.includes(course.id));
-      return `<h2 id="v2-step-title" tabindex="-1">${text('learningTitle')}</h2><p class="intro">${text('canChange')}</p><section class="recommendation"><p class="eyebrow">${text('recommended')}</p><h3>${escape(nameOfCourse(data.course))}</h3><p>${reason()}</p><a class="text-link" href="#/task/${previewTask(data.course,ctx.courses())}">${text('preview')}${icon('arrow')}</a></section><div class="form-grid">${field('course','courseChoice',select('course',choices.map(course=>course.id),choices.map(course=>course.title)),true)}${field('language','preferredLanguage',select('language',core.LANGUAGES,core.LANGUAGES.map(lang=>NAMES[lang])),true,'languageNote')}${field('format','format',select('format',FORMATS,copy('recordedFormats')),true)}</div>`;
+      return `<h2 id="v2-step-title" tabindex="-1">${text('learningTitle')}</h2><p class="intro">${text('canChange')}</p><section class="recommendation"><p class="eyebrow">${text('recommended')}</p><h3>${escape(nameOfCourse(data.course))}</h3><p>${reason()}</p>${samplePreview('text-link')}</section><div class="form-grid">${field('course','courseChoice',select('course',choices.map(course=>course.id),choices.map(course=>course.title)),true)}${field('language','preferredLanguage',select('language',core.LANGUAGES,core.LANGUAGES.map(lang=>NAMES[lang])),true,'languageNote')}${field('format','format',select('format',FORMATS,copy('recordedFormats')),true)}</div>`;
     }
     function learningSummary() {
       const data=state.data;
@@ -293,8 +333,7 @@
       return `<details class="selected-pathway review-block" data-pathway-state="selected"><summary>${text('selectedTitle')}<strong>${escape(nameOfCourse(data.course))}</strong></summary><p>${escape(data.role==='organization'?copy('teamRoute'):ctx.ui('roles')[ROLES.indexOf(data.role)]||ctx.ui('roles')[0])}</p><p class="help">${text('summaryNote')}</p></details>${offerPanel()}`;
     }
     function completed() {
-      const data=state.data;
-      return `<section class="success"><div class="success-icon">${icon('check')}</div><h2 id="v2-step-title" tabindex="-1">${escape(access().summary)}</h2><p>${escape(access().success)}</p><div class="application-complete-actions"><a class="btn" href="#/task/${previewTask(data.course,ctx.courses())}">${text('startTask')}${icon('arrow')}</a><button type="button" class="btn secondary" data-v2-action="download">${icon('download')}${text('download')}</button><button type="button" class="text-link" data-v2-action="restart">${text('restart')}</button></div></section>${learningSummary()}`;
+      return `<section class="success"><div class="success-icon">${icon('check')}</div><h2 id="v2-step-title" tabindex="-1">${escape(access().summary)}</h2><p>${escape(access().success)}</p><div class="application-complete-actions">${samplePreview('btn')}<button type="button" class="btn secondary" data-v2-action="download">${icon('download')}${text('download')}</button><button type="button" class="text-link" data-v2-action="restart">${text('restart')}</button></div></section>${learningSummary()}`;
     }
     function html() {
       const alert=Object.keys(state.errors).length?`<div class="form-alert" role="alert">${text('requiredError')}</div>`:'';
@@ -320,7 +359,18 @@
       else pairs.push(['age',AGE_LABELS[AGES.indexOf(data.age)]]);
       pairs.push(['goal',data.goal||ctx.ui('notProvided')],['courseChoice',nameOfCourse(data.course)],['preferredLanguage',NAMES[data.language]],['format',copy('recordedFormats')[FORMATS.indexOf(data.format)]],['support',ctx.ui(data.support?'yes':'no')]);
       const q=selectedOffer();if(q)pairs.push(['selectedOffer',offerText()]);
-      return ['TAI Open Academy',access().summary,access().success,'',...pairs.map(([key,value])=>copy(key)+': '+value),...(q?['',copy(q.kind==='mentor'?'pilotIncludes':'recordedScope'),copy('quoteNotice')]:[]),'',copy('demoOnly')].join('\n');
+      const preview=sampleRecommendation();
+      const address=link=>{
+        const here=root.location;
+        if(!here?.href&&!here?.origin)return link.href;
+        const url=new URL(here.href||here.pathname||'/',here.origin);
+        url.search='';
+        url.searchParams.set('lang',language());
+        url.hash=link.href;
+        return url.href;
+      };
+      const practice=[PREVIEW_COPY[language()].sample,preview.note,...preview.links.map(link=>link.title+' · '+address(link)),preview.outcome].filter(Boolean);
+      return ['TAI Open Academy',access().summary,access().success,'',...pairs.map(([key,value])=>copy(key)+': '+value),...(q?['',copy(q.kind==='mentor'?'pilotIncludes':'recordedScope'),copy('quoteNotice')]:[]),'',...practice,'',copy('demoOnly')].join('\n');
     }
     function download() {
       const summary=summaryText();
