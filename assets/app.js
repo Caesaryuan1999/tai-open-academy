@@ -41,10 +41,53 @@
  function getLaunch(){return launch||(launch=TAI_LAUNCH.create({lang:()=>state.lang,escape:e,icon,onChange:()=>{const active=document.activeElement;const action=active?.dataset.launchAction;const value=active?.dataset.launchValue;render({keepScroll:true});if(action)Array.from(document.querySelectorAll('[data-launch-action]')).find(el=>el.dataset.launchAction===action&&el.dataset.launchValue===value)?.focus({preventScroll:true});}}));}
  function downloadText(name,body){const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function sampleTask(id){return curriculum().firstSampleTasks[id];}
- function taskData(id){return taskState[id]||(taskState[id]={draft:'',checks:[],reference:'',reason:'',before:''});}
+ const taskCopy=()=>TAI_TASK_DRAFTS.labels(state.lang);
+ function taskData(id){return taskState[id]||(taskState[id]=TAI_TASK_DRAFTS.open(id));}
+ function canReviewTask(id,data){
+  return TAI_PRACTICE.hasWork(data)&&!LANGUAGES.some(lang=>data.draft.trim()===TAI_V8_ACADEMICS.template(lang,id).trim());
+ }
+ const unsavedTasks=new Set();
+ function saveTask(){
+  const id=state.route.id, data=taskData(id), result=TAI_TASK_DRAFTS.save(id,data);
+  if(result==='saved'||result==='ready'||!TAI_TASK_DRAFTS.hasData(data))unsavedTasks.delete(id);
+  else unsavedTasks.add(id);
+  syncTaskSaving();
+ }
+ window.addEventListener('beforeunload',event=>{
+  if(unsavedTasks.size){event.preventDefault();event.returnValue='';}
+ });
+ function syncTaskSaving(failed=false){
+  if(state.route.page!=='task')return;
+  const id=state.route.id, info=TAI_TASK_DRAFTS.details(id), copy=taskCopy();
+  const toggle=document.getElementById('task-local-save'), message=document.getElementById('task-save-status');
+  if(!toggle||!message)return;
+  const status=failed?'failed':info.status;
+  toggle.checked=info.enabled;
+  const labels={off:2,ready:3,saved:4,restored:5,failed:6,conflict:7};
+  let note=copy[labels[status]??3];
+  if((status==='saved'||status==='restored')&&info.updatedAt)note+=' · '+new Intl.DateTimeFormat(state.lang,{dateStyle:'short',timeStyle:'short'}).format(info.updatedAt);
+  if(message.textContent!==note)message.textContent=note;
+  document.getElementById('task-load-local').hidden=status!=='conflict';
+ }
+ function taskSavingPanel(){
+  const copy=taskCopy();
+  return `<div class="task-save-options">
+   <label><input type="checkbox" id="task-local-save" aria-describedby="task-save-privacy">${e(copy[1])}</label>
+   <p class="help" id="task-save-privacy">${e(copy[9])}</p>
+   <p class="help" id="task-save-status" role="status"></p>
+   <button type="button" id="task-load-local" class="text-link" data-action="task-load-local" hidden>${e(copy[8])}</button>
+  </div>`;
+ }
  function syncApplicationURL(){if(state.route.page!=='apply')return;const chosen=getApplication().selection();const hash=TAI_OFFERS.consultationUrl(chosen.plan,chosen.course);history.replaceState(null,'',location.pathname+location.search+hash);state.route=parseRoute(hash);}
- function syncTaskReview(){const d=taskData(state.route.id);document.querySelectorAll('[data-task-check]').forEach(el=>{el.disabled=!TAI_PRACTICE.hasWork(d);el.checked=d.checks.includes(Number(el.dataset.taskCheck));});document.getElementById('task-counter').textContent=TAI_PRACTICE.summary(state.lang,d,sampleTask(state.route.id).checks.length);document.querySelectorAll('[data-action="task-download"],[data-action="task-baseline"]').forEach(el=>el.disabled=!TAI_PRACTICE.hasWork(d)||(el.dataset.action==='task-baseline'&&!!d.before));}
- function publicTask(id){const task=sampleTask(id);const data=taskData(id);return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="#/public">${icon('back')}${ct('publicNav')}</a><p class="eyebrow">TAI / OPEN TASK · ${e(id.toUpperCase())}</p><h1>${e(task.title)}</h1><p id="source-${id}-outcome" tabindex="-1">${e(task.outcome)}</p></div><section class="wrap task-workspace section"><article><div class="notice" id="source-${id}-scope" tabindex="-1">${icon('info')}<p>${e(TAI_TASK_SCOPE.locales[state.lang][id==='c21'?'guardian':'adult'])}</p></div><section class="depth-source" id="source-${id}-step-1" tabindex="-1"><h2>${e(TAI_PRACTICE.label(state.lang,0))}</h2><p>${e(task.steps[0])}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,1))}</p></section><h2>${vt('steps')}</h2><ol class="task-steps" start="2">${task.steps.slice(1).map((step,i)=>`<li id="source-${id}-step-${i+2}" tabindex="-1">${e(step)}</li>`).join('')}</ol><h2 id="source-${id}-criteria" tabindex="-1">${vt('checks')}</h2><div class="task-checks">${task.checks.map((item,i)=>`<label><input type="checkbox" data-task-check="${i}" ${TAI_PRACTICE.hasWork(data)?'':'disabled'} ${data.checks.includes(i)?'checked':''}><span>${e(item)}</span></label>`).join('')}</div><p class="task-counter" id="task-counter" role="status">${e(TAI_PRACTICE.summary(state.lang,data,task.checks.length))}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,12))}</p></article><aside class="task-draft"><label for="task-draft-input"><h2>${vt('draft')}</h2></label><textarea id="task-draft-input" maxlength="8000" rows="12" aria-describedby="task-draft-hint">${e(data.draft)}</textarea><p class="help" id="task-draft-hint">${e(TAI_PRACTICE.label(state.lang,14))}</p><div class="v8-task-tools"><button class="btn secondary" data-action="task-template">${at(data.draft?'replaceTemplate':'template')}</button>${taskUndo[id]?`<button class="btn secondary" data-action="task-undo">${at('undo')}</button>`:''}</div>${TAI_PRACTICE.record(state.lang,data,e)}<div class="form-actions"><button class="btn" data-action="task-download" ${TAI_PRACTICE.hasWork(data)?'':'disabled'}>${icon('download')}${vt('download')}</button><button class="btn secondary" data-action="task-reset">${at('resetAll')}</button></div><h3>${vt('next')}</h3><p>${e(task.next)}</p><div class="v8-task-next">${id==='c13'?actionLink(cm().filmRecordedTitle+' · $79 / $399','#/membership',true):id==='c21'?actionLink(x().primary,'#/apply?course=c21',true):actionLink(t('navCourses'),'#/courses/'+id,true)}${id!=='c21'?actionLink(getAcademics().label('taskAI'),'#/ai?course='+id,true):''}</div>${id!=='c21'?`<p class="help">${at('taskTransferNote')}</p>`:''}</aside></section></main>`;}
+ function syncTaskReview(){
+  const id=state.route.id,d=taskData(id),canCheck=canReviewTask(id,d);
+  document.querySelectorAll('[data-task-check]').forEach(el=>{el.disabled=!canCheck;el.checked=d.checks.includes(Number(el.dataset.taskCheck));});
+  document.getElementById('task-counter').textContent=TAI_PRACTICE.hasWork(d)&&!canCheck?taskCopy()[10]:TAI_PRACTICE.summary(state.lang,d,sampleTask(id).checks.length);
+  document.querySelector('[data-action="task-download"]').disabled=!TAI_TASK_DRAFTS.hasData(d);
+  const baseline=document.querySelector('[data-action="task-baseline"]');
+  baseline.disabled=!TAI_PRACTICE.hasWork(d)||!!d.before;
+ }
+ function publicTask(id){const task=sampleTask(id);const data=taskData(id);return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="#/public">${icon('back')}${ct('publicNav')}</a><p class="eyebrow">TAI / OPEN TASK · ${e(id.toUpperCase())}</p><h1>${e(task.title)}</h1><p id="source-${id}-outcome" tabindex="-1">${e(task.outcome)}</p><button type="button" data-action="task-edit" class="btn task-editor-jump">${e(taskCopy()[0])}${icon('arrow')}</button></div><section class="wrap task-workspace section"><article><div class="notice" id="source-${id}-scope" tabindex="-1">${icon('info')}<p>${e(TAI_TASK_SCOPE.locales[state.lang][id==='c21'?'guardian':'adult'])}</p></div><section class="depth-source" id="source-${id}-step-1" tabindex="-1"><h2>${e(taskCopy()[12])} · ${e(TAI_PRACTICE.label(state.lang,0))}</h2><p>${e(task.steps[0])}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,1))}</p></section><h2>${vt('steps')}</h2><ol class="task-steps" start="2">${task.steps.slice(1).map((step,i)=>`<li id="source-${id}-step-${i+2}" tabindex="-1">${e(step)}</li>`).join('')}</ol><h2 id="source-${id}-criteria" tabindex="-1">${vt('checks')}</h2><div class="task-checks">${task.checks.map((item,i)=>`<label><input type="checkbox" data-task-check="${i}" ${TAI_PRACTICE.hasWork(data)?'':'disabled'} ${data.checks.includes(i)?'checked':''}><span>${e(item)}</span></label>`).join('')}</div><p class="task-counter" id="task-counter" role="status">${e(TAI_PRACTICE.summary(state.lang,data,task.checks.length))}</p><p class="help">${e(TAI_PRACTICE.label(state.lang,12))}</p></article><aside class="task-draft"><details class="task-source-inline"><summary>${e(TAI_PRACTICE.label(state.lang,0))}</summary><p>${e(task.steps[0])}</p><button type="button" data-action="task-edit" class="text-link">${e(taskCopy()[0])}</button></details><label for="task-draft-input"><h2>${vt('draft')}</h2></label><textarea id="task-draft-input" maxlength="8000" rows="12" aria-describedby="task-draft-hint">${e(data.draft)}</textarea><p class="help" id="task-draft-hint">${e(taskCopy()[11])}</p>${taskSavingPanel()}<div class="v8-task-tools"><button class="btn secondary" data-action="task-template">${at(data.draft?'replaceTemplate':'template')}</button>${taskUndo[id]?`<button class="btn secondary" data-action="task-undo">${at('undo')}</button>`:''}</div>${TAI_PRACTICE.record(state.lang,data,e)}<div class="form-actions"><button class="btn" data-action="task-download" ${TAI_PRACTICE.hasWork(data)?'':'disabled'}>${icon('download')}${vt('download')}</button><button class="btn secondary" data-action="task-reset">${at('resetAll')}</button></div><h3>${vt('next')}</h3><p>${e(task.next)}</p><div class="v8-task-next">${id==='c13'?actionLink(cm().filmRecordedTitle+' · $79 / $399','#/membership',true):id==='c21'?actionLink(x().primary,'#/apply?course=c21',true):actionLink(t('navCourses'),'#/courses/'+id,true)}${id!=='c21'?actionLink(getAcademics().label('taskAI'),'#/ai?course='+id,true):''}</div>${id!=='c21'?`<p class="help">${at('taskTransferNote')}</p>`:''}</aside></section></main>`;}
 
  let videoTime=0,videoWasPlaying=false;
  const xt=k=>e(x()[k]);
@@ -75,9 +118,27 @@
  function home(){const upgraded=getV8Home()?.render();if(upgraded!==undefined&&upgraded!==null)return upgraded;return `<main id="main" tabindex="-1">${getEffects().renderHero({title:x().heroTitle,body:x().heroBody,primary:x().primary,secondary:x().secondary})}<div class="wrap language-strip"><p>${xt('globalTitle')}</p><div class="language-options">${LANGUAGES.map(l=>`<button data-action="language" data-lang="${l}" lang="${l}" class="${l===state.lang?'active':''}">${e(names[l])}</button>`).join('')}</div></div>${getPlayground().render()}<section class="wrap section"><div class="section-label"><span>01 / ${xt('pathsTitle')}</span></div><div class="section-head"><h2>${xt('pathsTitle')}</h2><p>${xt('pathsBody')}</p></div>${pathRows()}</section>${getLaunch().homeStrip()}${publicBanner()}<section class="featured-section"><div class="wrap featured-grid"><div class="featured-copy"><div class="section-label">02 / ${xt('featuredLabel')}</div><h2>${xt('featuredTitle')}</h2><p>${xt('featuredBody')}</p><div class="feature-meta"><span>L1</span><span>${text('hours',{count:6})}</span><span>${text('courseStatus')}</span></div>${actionLink(t('navCourses'),'#/courses/c01',true)}</div>${sampleCard()}</div></section><section class="wrap section"><div class="section-head"><div class="section-label">03 / ${text('navCourses')}</div>${btn('viewAll','#/courses')}</div><div class="course-grid">${[courses()[0],courses()[12],courses()[16]].map(courseCard).join('')}</div></section><section class="research-band"><div class="wrap"><div class="section-label">04 / TAI OPEN FORUM</div><div class="section-head"><h2>${xt('researchTitle')}</h2><p>${xt('researchBody')}</p></div>${researchRows()}${actionLink(x().caseLink,'#/research/t01',true)}</div></section>${invitation()}</main>`;}
  function about(){const upgraded=getCommunity()?.about();if(upgraded!==undefined&&upgraded!==null)return upgraded;return `<main id="main" tabindex="-1"><section class="wrap about-hero"><div><p class="eyebrow">${text('navAcademy')}</p><h1>${xt('aboutTitle')}</h1><p>${xt('aboutBody')}</p><div class="hero-actions">${actionLink(x().primary,'#/apply')}</div></div><img class="about-field" src="assets/neural-field.png" width="1672" height="941" alt=""></section><section class="wrap principles">${x().principles.map((p,i)=>`<article><span class="principle-number">0${i+1}</span><h3>${e(p.title)}</h3><p>${e(p.body)}</p></article>`).join('')}</section><section class="wrap section"><div class="section-head"><div><h2>${text('pathwayTitle')}</h2><p>${text('pathwayBody')}</p></div></div><div class="paths">${curriculum().agePathways.map(p=>`<a class="path" href="#/framework"><h3>${e(p.age)} · ${e(p.title)}</h3><p>${e(p.body)}</p>${icon('arrow')}</a>`).join('')}</div></section><section class="trust-section"><div class="wrap"><h2>${xt('trustTitle')}</h2><div class="trust-grid">${x().trustItems.map(p=>`<article><h3>${e(p.title)}</h3><p>${e(p.body)}</p></article>`).join('')}</div></div></section><section class="wrap section global-copy"><h2>${xt('globalTitle')}</h2><p>${xt('globalBody')}</p><div class="global-languages">${LANGUAGES.map(l=>`<button class="chip" data-action="language" data-lang="${l}">${e(names[l])}</button>`).join('')}</div></section>${invitation()}</main>`;}
 
- function catalogResults(){const found=filterCourses(courses(),{...state.filters,saved:state.saved}).sort((a,b)=>Number(TAI_OFFERS.sampleIds.includes(b.id))-Number(TAI_OFFERS.sampleIds.includes(a.id)));const visible=found.slice(0,catalogLimit),emptySaved=state.filters.savedOnly&&!state.saved.length;return `<p class="result-count" role="status">${text('results',{count:found.length})} · ${at('showing')} ${visible.length}/${found.length}</p><div class="course-grid">${found.length?visible.map(courseCard).join(''):`<div class="empty"><h3>${emptySaved?at('savedEmpty'):text('noResults')}</h3><p>${emptySaved?at('savedHint'):text('noResultsBody')}</p><button class="btn secondary" data-action="clear-filters">${text('clear')}</button></div>`}</div>${visible.length<found.length?`<div class="v8-load-more"><button class="btn secondary" data-action="courses-more">${at('loadMore')} · ${found.length-visible.length}${icon('arrow')}</button></div>`:''}`;}
- function catalog(){return `<main id="main" class="v8-academics v8-catalog" tabindex="-1"><div class="wrap page-head"><p class="eyebrow">${text('curriculum')}</p><h1>${at('catalogTitle')}</h1><p>${ct('publicBody')}</p></div><section class="wrap section catalog-section"><h2 class="sr-only">${text('navCourses')}</h2><div class="v8-catalog-toolbar"><label class="search-field">${icon('search')}<span class="sr-only">${text('search')}</span><input type="search" id="course-search" placeholder="${text('searchPlaceholder')}" value="${e(state.filters.query)}" autocomplete="off"></label><label class="v8-direction-select"><span class="sr-only">${vt('memberScope')}</span><select id="direction-filter"><option value="">${vt('memberScope')} · ${text('all')}</option>${Object.entries(curriculum().directionNames).map(([id,title])=>`<option value="${e(id)}" ${state.filters.direction===id?'selected':''}>${e(title)}</option>`).join('')}</select></label><button class="btn secondary ${state.filters.savedOnly?'is-saved':''}" data-action="saved-filter" aria-pressed="${state.filters.savedOnly}">${icon('bookmark')}${text('savedCourses')} (${state.saved.length})</button></div><details class="v8-filter-details" ${state.filters.age||state.filters.level||state.filters.path||state.filters.access?'open':''}><summary>${at('filters')}</summary><div class="curriculum-filters"><label>${text('level')}<select id="level-filter"><option value="">${text('allLevels')}</option>${t('levels').map((v,i)=>`<option value="${i+1}" ${String(i+1)===state.filters.level?'selected':''}>L${i+1} · ${e(v)}</option>`).join('')}</select></label><label>${kt('ageLabel')}<select id="age-filter"><option value="">${kt('allAges')}</option>${TAI_CURRICULUM.ageBands.map(a=>`<option value="${a}" ${state.filters.age===a?'selected':''}>${e(a)}</option>`).join('')}</select></label><label>${kt('pathLabel')}<select id="path-filter"><option value="">${text('all')}</option>${Object.entries(curriculum().pathNames).map(([key,value])=>`<option value="${key}" ${state.filters.path===key?'selected':''}>${e(value)}</option>`).join('')}</select></label><label>${at('availability')}<select id="access-filter"><option value="">${text('all')}</option>${['free','member','studio'].map(a=>`<option value="${a}" ${state.filters.access===a?'selected':''}>${e(cm()[a==='free'?'freeLabel':a==='studio'?'cohortLabel':'memberLabel'])}</option>`).join('')}</select></label></div><p class="help">${kt('audienceNote')}</p></details><div id="catalog-results">${catalogResults()}</div><div class="catalog-notice">${notice('courseNotice')}</div></section></main>`;}
- function courseDetail(id){const c=courses().find(c=>c.id===id);const flagship=id==='c01';return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="${e(TAI.catalogHash(state.filters))}">${icon('back')}${text('returnCourses')}</a><p class="eyebrow detail-eyebrow">${e(t('tracks')[c.track])}</p><h1>${e(c.title)}</h1><p>${e(c.description)}</p></div><div class="wrap course-detail"><article class="detail-copy">${getAcademics().artefact(c)}${flagship?`<h2>${xt('syllabusTitle')}</h2>${courseModuleRows(c)}<h2>${xt('outcomeTitle')}</h2><p>${xt('outcomeBody')}</p>${sampleCard()}<h2>${xt('supportTitle')}</h2><p>${xt('supportBody')}</p>`:`<h2>${kt('outcomesLabel')}</h2><p>${e(c.outcome)}</p><h2>${kt('modulesLabel')}</h2>${courseModuleRows(c)}<h2>${kt('deliveryLabel')}</h2><p>${e(c.delivery)}</p>`}<h2>${text('prerequisites')}</h2><p>${getAcademics().prerequisite(c)}</p><p class="help">${kt('productionNote')}</p></article><aside class="detail-side"><span class="status">${at('readiness')}</span><dl><dt>${text('level')}</dt><dd>L${c.level} · ${e(t('levels')[c.level-1])}</dd><dt>${at('estimated')}</dt><dd>${text('hours',{count:c.hours})}</dd></dl><p class="help">${at('hoursNote')}</p>${coursePurchase(c)}${actionLink(x().primary,`#/apply?course=${c.id}`,true)}<button class="btn secondary" data-action="save" data-id="${c.id}" aria-pressed="${state.saved.includes(c.id)}">${icon('bookmark')}${text(state.saved.includes(c.id)?'saved':'save')}</button><p class="help detail-help">${c.id==='c13'?xt('availability'):vt('candidate')}</p></aside></div></main>`;}
+ function catalogViews(){
+  const modes=[['practice',TAI_OFFERS.sampleIds.length],['all',courses().length]];
+  return `<div class="catalog-views" role="group" aria-label="${at('browseMode')}">${modes.map(([mode,count])=>`<button type="button" data-action="catalog-view" data-view="${mode}" aria-controls="catalog-results" aria-pressed="${state.filters.view===mode}">${at(mode==='practice'?'practiceView':'allView')} <bdi>(${count})</bdi></button>`).join('')}</div>`;
+ }
+ function catalogResults(){
+  const entries=courses().map(c=>({...c,exercise:sampleTask(c.id)}));
+  const available=state.filters.view==='practice'?entries.filter(c=>c.exercise):entries;
+  const found=filterCourses(available,{...state.filters,saved:state.saved})
+   .sort((a,b)=>Number(!!b.exercise)-Number(!!a.exercise));
+  const visible=found.slice(0,catalogLimit);
+  const count=`${t('results',{count:found.length})} · ${getAcademics().label('showing')} ${visible.length}/${found.length}`;
+  if(!found.length){
+   const emptySaved=state.filters.savedOnly&&!state.saved.length;
+   return {count,items:`<div class="empty"><h3>${emptySaved?at('savedEmpty'):text('noResults')}</h3><p>${emptySaved?at('savedHint'):text('noResultsBody')}</p><button class="btn secondary" data-action="clear-filters">${text('clear')}</button></div>`};
+  }
+  const cards=visible.map(c=>getAcademics().courseCard(c,state.filters.view)).join('');
+  const more=visible.length<found.length?`<div class="v8-load-more"><button class="btn secondary" data-action="courses-more">${at('loadMore')} · ${found.length-visible.length}${icon('arrow')}</button></div>`:'';
+  return {count,items:`<div class="course-grid">${cards}</div>${more}`};
+ }
+ function catalog(){const {count,items}=catalogResults();return `<main id="main" class="v8-academics v8-catalog" tabindex="-1"><div class="wrap page-head"><p class="eyebrow">${text('curriculum')}</p><h1>${at('catalogTitle')}</h1><p>${at('catalogIntro')}</p></div><section class="wrap section catalog-section"><h2 class="sr-only">${text('navCourses')}</h2>${catalogViews()}<div class="v8-catalog-toolbar"><label class="search-field">${icon('search')}<span class="sr-only">${text('search')}</span><input type="search" id="course-search" maxlength="200" placeholder="${text('searchPlaceholder')}" value="${e(state.filters.query)}" autocomplete="off"></label><label class="v8-direction-select"><span class="sr-only">${vt('memberScope')}</span><select id="direction-filter"><option value="">${vt('memberScope')} · ${text('all')}</option>${Object.entries(curriculum().directionNames).map(([id,title])=>`<option value="${e(id)}" ${state.filters.direction===id?'selected':''}>${e(title)}</option>`).join('')}</select></label><button class="btn secondary ${state.filters.savedOnly?'is-saved':''}" data-action="saved-filter" aria-pressed="${state.filters.savedOnly}">${icon('bookmark')}${text('savedCourses')} (${state.saved.length})</button></div><details class="v8-filter-details" ${state.filters.age||state.filters.level||state.filters.path||state.filters.access?'open':''}><summary>${at('filters')}</summary><div class="curriculum-filters"><label>${text('level')}<select id="level-filter"><option value="">${text('allLevels')}</option>${t('levels').map((v,i)=>`<option value="${i+1}" ${String(i+1)===state.filters.level?'selected':''}>L${i+1} · ${e(v)}</option>`).join('')}</select></label><label>${kt('ageLabel')}<select id="age-filter"><option value="">${kt('allAges')}</option>${TAI_CURRICULUM.ageBands.map(a=>`<option value="${a}" ${state.filters.age===a?'selected':''}>${e(a)}</option>`).join('')}</select></label><label>${kt('pathLabel')}<select id="path-filter"><option value="">${text('all')}</option>${Object.entries(curriculum().pathNames).map(([key,value])=>`<option value="${key}" ${state.filters.path===key?'selected':''}>${e(value)}</option>`).join('')}</select></label><label>${at('availability')}<select id="access-filter"><option value="">${text('all')}</option>${['free','member','studio'].map(a=>`<option value="${a}" ${state.filters.access===a?'selected':''}>${e(cm()[a==='free'?'freeLabel':a==='studio'?'cohortLabel':'memberLabel'])}</option>`).join('')}</select></label></div><p class="help">${kt('audienceNote')}</p></details><p id="catalog-count" class="result-count" role="status" aria-atomic="true">${e(count)}</p><div id="catalog-results">${items}</div><div class="catalog-notice">${notice('courseNotice')}</div></section></main>`;}
+ function courseDetail(id){const c=courses().find(c=>c.id===id);const flagship=id==='c01';return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="${e(TAI.catalogHash(state.filters.view?state.filters:{view:'all'}))}">${icon('back')}${text('returnCourses')}</a><p class="eyebrow detail-eyebrow">${e(t('tracks')[c.track])}</p><h1>${e(c.title)}</h1><p>${e(c.description)}</p></div><div class="wrap course-detail"><article class="detail-copy">${getAcademics().artefact(c)}${flagship?`<h2>${xt('syllabusTitle')}</h2>${courseModuleRows(c)}<h2>${xt('outcomeTitle')}</h2><p>${xt('outcomeBody')}</p>${sampleCard()}<h2>${xt('supportTitle')}</h2><p>${xt('supportBody')}</p>`:`<h2>${kt('outcomesLabel')}</h2><p>${e(c.outcome)}</p><h2>${kt('modulesLabel')}</h2>${courseModuleRows(c)}<h2>${kt('deliveryLabel')}</h2><p>${e(c.delivery)}</p>`}<h2>${text('prerequisites')}</h2><p>${getAcademics().prerequisite(c)}</p><p class="help">${kt('productionNote')}</p></article><aside class="detail-side"><span class="status">${at('readiness')}</span><dl><dt>${text('level')}</dt><dd>L${c.level} · ${e(t('levels')[c.level-1])}</dd><dt>${at('estimated')}</dt><dd>${text('hours',{count:c.hours})}</dd></dl><p class="help">${at('hoursNote')}</p>${coursePurchase(c)}${actionLink(x().primary,`#/apply?course=${c.id}`,true)}<button class="btn secondary" data-action="save" data-id="${c.id}" aria-pressed="${state.saved.includes(c.id)}">${icon('bookmark')}${text(state.saved.includes(c.id)?'saved':'save')}</button><p class="help detail-help">${c.id==='c13'?xt('availability'):vt('candidate')}</p></aside></div></main>`;}
  function lesson(){return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><a class="text-link" href="#/courses/c01">${icon('back')}${e(courseName('c01'))}</a><p class="eyebrow detail-eyebrow">TAI / OPEN CLASS · ${xt('minutesLabel')}</p><h1>${xt('sampleTitle')}</h1><p>${xt('sampleIntro')}</p></div><div class="wrap lesson-layout"><article class="lesson-content">${videoPlayer()}<div class="lesson-comparison"><div><span class="section-index">${at('original')}</span><p class="task-before">${xt('samplePrompt')}</p></div><div><span class="section-index">${at('improved')}</span><p class="task-after">${xt('sampleImproved')}</p></div></div><form id="lesson-form"><fieldset><legend>${xt('sampleQuestion')}</legend>${x().sampleChoices.map((choice,i)=>`<label class="quiz-option"><input type="radio" name="lesson-choice" value="${i}" ${lessonState.selected===i?'checked':''} required><span>${e(choice)}</span></label>`).join('')}</fieldset><button class="btn" type="submit">${xt('sampleCheck')}${icon('arrow')}</button></form>${lessonState.checked?`<div id="lesson-feedback" class="lesson-feedback ${TAI_V8_ACADEMICS.quizState(lessonState.selected,x().sampleCorrectIndex)}" role="status"><h3>${at(TAI_V8_ACADEMICS.quizState(lessonState.selected,x().sampleCorrectIndex))}</h3><p>${xt('sampleFeedback')}</p><p><strong>${e(x().sampleChoices[x().sampleCorrectIndex])}</strong></p></div>`:''}<div class="practice"><label for="practice-input"><h2>${xt('practiceLabel')}</h2></label><textarea id="practice-input" maxlength="2000" placeholder="${xt('practicePlaceholder')}">${e(lessonState.practice)}</textarea><button class="btn secondary" data-action="practice-save">${xt('practiceSave')}${icon('check')}</button><p class="help" role="status">${xt(lessonState.saved?'practiceSaved':'localOnly')}</p></div></article><aside class="detail-side"><h3>${xt('outcomeTitle')}</h3><p>${xt('outcomeBody')}</p><div class="lesson-links">${actionLink(x().caseLink,'#/research/t01',true)}${actionLink(x().primary,'#/apply?course=c01')}</div></aside></div></main>`;}
 
  function topicResults(){const upgraded=getCommunity()?.topicResults();if(upgraded!==undefined&&upgraded!==null)return upgraded;const q=state.forum.query.trim().toLocaleLowerCase();const found=topics().filter(c=>(!q||(c.title+' '+c.body).toLocaleLowerCase().includes(q))&&(state.forum.category===''||c.category===Number(state.forum.category)));return `<p class="result-count" role="status">${text('results',{count:found.length})}</p><div class="forum-topics">${found.length?found.map(c=>`<a class="topic-row" href="#/research/${c.id}"><div class="topic-row-meta"><span>${e(t('forumCategories')[c.category])}</span><span>${e(t('types')[c.type])}</span></div><h3>${e(c.title)}</h3><p>${e(c.body)}</p><div class="topic-row-meta topic-bottom"><span>${text('editor')}</span><span>${text('reviewValue')}</span></div></a>`).join(''):`<div class="empty"><h3>${text('noResults')}</h3><p>${text('noResultsBody')}</p><button class="btn secondary" data-action="clear-topics">${text('clear')}</button></div>`}</div>`;}
@@ -108,6 +169,7 @@
   getPlayground().destroy();
   document.getElementById('app').innerHTML=header()+page+footer()+(r.page==='home'?getLumo().renderShell():'');
   bindVideo();
+  if(r.page==='task'){syncTaskReview();syncTaskSaving();}
   getEffects().mount();
   getPlayground().mount();
   if(r.page==='home'){getV8Home()?.mount();getLumo().mount();}
@@ -119,10 +181,33 @@
  }
  function notify(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3300);}
  function changeLanguage(l){if(!LANGUAGES.includes(l))return;const focusId=document.activeElement?.id;const focusLang=document.activeElement?.dataset.lang;state.lang=l;storage.set('lang',l);const url=new URL(location.href);url.searchParams.set('lang',l);history.replaceState(null,'',url.pathname+url.search+url.hash);state.menu=false;render({keepScroll:true});if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});else if(LANGUAGES.includes(focusLang))document.querySelector(`[data-action="language"][data-lang="${focusLang}"]`)?.focus({preventScroll:true});}
- function restoreCatalogFilters(){const r=state.route;state.filters={query:r.query||'',track:r.track||'',level:r.level||'',savedOnly:!!r.savedOnly,age:r.age||'',path:r.path||'',access:r.access||'',direction:r.direction||''};catalogLimit=6;}
- function syncCatalogURL(push=false){if(state.route.page!=='courses')return;const hash=TAI.catalogHash(state.filters);if(location.hash!==hash)history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+hash);state.route=parseRoute(hash);}
- function focusTaskSource(){if(state.route.page!=='task'||!state.route.source)return;const source=document.getElementById('source-'+state.route.source);if(source){source.focus({preventScroll:true});source.scrollIntoView({block:'start',behavior:'instant'});}}
- function updateResults(kind,resetLimit=true){if(kind==='courses'&&resetLimit)catalogLimit=6;document.getElementById(kind==='courses'?'catalog-results':'topic-results').innerHTML=kind==='courses'?catalogResults():topicResults();}
+ function restoreCatalogFilters(){
+  const r=state.route;
+  const legacyFilters=r.query||r.track||r.level||r.savedOnly||r.age||r.path||r.access||r.direction;
+  state.filters={query:r.query||'',track:r.track||'',level:r.level||'',savedOnly:!!r.savedOnly,age:r.age||'',path:r.path||'',access:r.access||'',direction:r.direction||'',view:r.view||(legacyFilters?'all':'practice'),show:r.show||''};
+  catalogLimit=Number(r.show)||6;
+ }
+ function syncCatalogURL(push=false,keepLimit=false){
+  if(state.route.page!=='courses')return;
+  if(!keepLimit)catalogLimit=6;
+  state.filters.show=catalogLimit>6?String(catalogLimit):'';
+  const hash=TAI.catalogHash(state.filters);
+  if(location.hash!==hash)history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+hash);
+  state.route=parseRoute(hash);
+ }
+ function focusTaskSource(){
+  if(state.route.page!=='task')return;
+  const target=state.route.source?document.getElementById('source-'+state.route.source):
+   state.route.resume?document.getElementById('task-draft-input'):null;
+  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});}
+ }
+ function updateResults(kind){
+  if(kind==='courses'){
+   const {count,items}=catalogResults();
+   document.getElementById('catalog-count').textContent=count;
+   document.getElementById('catalog-results').innerHTML=items;
+  }else document.getElementById('topic-results').innerHTML=topicResults();
+ }
  function openInfo(kind){const dialog=document.getElementById('info-dialog');dialog.innerHTML=`<div class="dialog-heading"><h2 id="dialog-title">${text(kind)}</h2><button class="icon-btn" data-action="close-dialog" aria-label="${text('close')}">${icon('close')}</button></div>${kind==='privacy'&&getCommunity()?getCommunity().privacy():`<p>${text(kind+'Body')}</p>`}${kind==='privacy'?`<button class="btn secondary" data-action="clear-local">${text('clearLocal')}</button>`:''}`;dialog.showModal();}
 
  document.addEventListener('keydown',event=>{
@@ -139,13 +224,32 @@
   const control=event.target.closest('[data-action]');if(!control)return;const action=control.dataset.action;const id=control.dataset.id;
   if(getCommunity()?.handleAction?.(action,control,event))return;
   if(action==='v8-goal'){getAcademics().setGoal(control.dataset.goal);render({keepScroll:true});document.querySelector('[data-goal="'+control.dataset.goal+'"]')?.focus({preventScroll:true});return;}
-  if(action==='task-template'&&state.route.page==='task'){const id=state.route.id;taskUndo[id]=TAI_V8_ACADEMICS.snapshotTask(taskData(id));taskData(id).draft=TAI_V8_ACADEMICS.template(state.lang,id);taskData(id).checks=[];render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
-  if(action==='task-undo'&&state.route.page==='task'&&taskUndo[state.route.id]){taskState[state.route.id]=taskUndo[state.route.id];delete taskUndo[state.route.id];render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
-  if(action==='courses-more'){const firstNew=catalogLimit;catalogLimit+=6;updateResults('courses',false);document.querySelectorAll('.course-card-link')[firstNew]?.focus({preventScroll:true});return;}
+  if(action==='task-edit'&&state.route.page==='task'){
+   const disclosure=control.closest('.task-source-inline');if(disclosure)disclosure.open=false;
+   const editor=document.getElementById('task-draft-input');
+   editor.focus({preventScroll:true});editor.scrollIntoView({block:'start'});return;
+  }
+  if(action==='task-load-local'&&state.route.page==='task'){
+   const id=state.route.id;
+   taskUndo[id]=TAI_V8_ACADEMICS.snapshotTask(taskData(id));
+   taskState[id]=TAI_TASK_DRAFTS.accept(id);
+   unsavedTasks.delete(id);
+   render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;
+  }
+  if(action==='task-template'&&state.route.page==='task'){const id=state.route.id;taskUndo[id]=TAI_V8_ACADEMICS.snapshotTask(taskData(id));taskData(id).draft=TAI_V8_ACADEMICS.template(state.lang,id);taskData(id).checks=[];saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
+  if(action==='task-undo'&&state.route.page==='task'&&taskUndo[state.route.id]){taskState[state.route.id]=taskUndo[state.route.id];delete taskUndo[state.route.id];saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});return;}
+  if(action==='catalog-view'){
+   const view=control.dataset.view;
+   if((view!=='all'&&view!=='practice')||view===state.filters.view)return;
+   state.filters.view=view;syncCatalogURL(true);
+   for(const button of document.querySelectorAll('[data-action="catalog-view"]'))button.setAttribute('aria-pressed',String(button.dataset.view===view));
+   updateResults('courses');return;
+  }
+  if(action==='courses-more'){const firstNew=catalogLimit;catalogLimit+=6;syncCatalogURL(false,true);updateResults('courses');document.querySelectorAll('.course-card-link')[firstNew]?.focus();return;}
   if(action==='billing'){commerceState.annual=control.dataset.period==='annual';render({keepScroll:true});document.querySelector(`[data-action="billing"][data-period="${control.dataset.period}"]`)?.focus({preventScroll:true});return;}
-  if(action==='task-baseline'&&state.route.page==='task'){const d=taskData(state.route.id);if(TAI_PRACTICE.hasWork(d)&&!d.before){d.before=d.draft;render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});notify(TAI_PRACTICE.label(state.lang,9));}return;}
-  if(action==='task-download'&&state.route.page==='task'){const id=state.route.id;const task=sampleTask(id);const d=taskData(id);downloadText('TAI-'+id+'-draft.txt',TAI_PRACTICE.exportText(state.lang,task,d));return;}
-  if(action==='task-reset'&&state.route.page==='task'){const d=taskData(state.route.id);if(d.draft||d.reference||d.reason||d.before||d.checks.length){taskUndo[state.route.id]=TAI_V8_ACADEMICS.snapshotTask(d);delete taskState[state.route.id];}render({keepScroll:true});document.getElementById('task-draft-input')?.focus();return;}
+  if(action==='task-baseline'&&state.route.page==='task'){const d=taskData(state.route.id);if(TAI_PRACTICE.hasWork(d)&&!d.before){d.before=d.draft;saveTask();render({keepScroll:true});document.getElementById('task-draft-input')?.focus({preventScroll:true});notify(TAI_PRACTICE.label(state.lang,9));}return;}
+  if(action==='task-download'&&state.route.page==='task'){const id=state.route.id;const task=sampleTask(id);const d=taskData(id);downloadText('TAI-'+id+'-draft.txt',TAI_PRACTICE.exportText(state.lang,task,d));unsavedTasks.delete(id);return;}
+  if(action==='task-reset'&&state.route.page==='task'){const d=taskData(state.route.id);if(d.draft||d.reference||d.reason||d.before||d.checks.length){taskUndo[state.route.id]=TAI_V8_ACADEMICS.snapshotTask(d);taskState[state.route.id]=TAI_TASK_DRAFTS.empty();saveTask();}render({keepScroll:true});document.getElementById('task-draft-input')?.focus();return;}
   if(action==='quote-download'&&commerceState.order){const q=commerceState.order;downloadText('TAI-pilot-preview.txt','TAI Open Academy\n'+v('quoteNotice')+'\n'+(q.kind==='recorded'?cm().filmRecordedTitle:cm().plans.find(p=>p.id==='studio').name)+'\n'+courseName(q.courseId)+'\n'+v('pilotScopeNotice')+'\nUSD '+q.amount+'\n'+(q.kind==='mentor'?v('pilotIncludes'):cm().filmRecordedBody)+'\n'+v('quoteTax'));return;}
   if(action==='choose-plan'){openCheckout(control.dataset.plan,control.dataset.course);return;}
   if(action==='video-retry'){const video=document.getElementById('open-class-video');if(video){video.load();video.focus({preventScroll:true});}return;}
@@ -155,7 +259,7 @@
   else if(action==='save'){state.saved=state.saved.includes(id)?state.saved.filter(v=>v!==id):[...state.saved,id];storage.set('saved',state.saved);render({keepScroll:true});notify(t(state.saved.includes(id)?'saved':'save'));(document.querySelector(`[data-action="save"][data-id="${id}"]`)||document.querySelector('[data-action="saved-filter"]')||document.getElementById('main'))?.focus({preventScroll:true});}
   else if(action==='track'){state.filters.track=control.dataset.track;syncCatalogURL(true);render({keepScroll:true});document.querySelector(`[data-action="track"][data-track="${state.filters.track}"]`)?.focus({preventScroll:true});}
   else if(action==='saved-filter'){state.filters.savedOnly=!state.filters.savedOnly;syncCatalogURL(true);render({keepScroll:true});document.querySelector('[data-action="saved-filter"]')?.focus({preventScroll:true});}
-  else if(action==='clear-filters'){state.filters={query:'',track:'',level:'',savedOnly:false};syncCatalogURL(true);render({keepScroll:true});document.getElementById('course-search')?.focus();}
+  else if(action==='clear-filters'){state.filters={view:state.filters.view,query:'',track:'',level:'',savedOnly:false};syncCatalogURL(true);render({keepScroll:true});document.getElementById('course-search')?.focus();}
   else if(action==='topic-filter'){state.forum.category=control.dataset.category;render({keepScroll:true});document.querySelector(`[data-action="topic-filter"][data-category="${state.forum.category}"]`)?.focus({preventScroll:true});}
   else if(action==='clear-topics'){state.forum={query:'',category:''};render({keepScroll:true});document.getElementById('topic-search')?.focus();}
   else if(action==='follow'){state.following=state.following.includes(id)?state.following.filter(v=>v!==id):[...state.following,id];storage.set('following',state.following);render({keepScroll:true});document.querySelector('[data-action="follow"]')?.focus({preventScroll:true});}
@@ -171,8 +275,8 @@
   if(getPlayground().handleInput(event.target))return;
   if(getLearning().handleInput(event.target))return;
   if(getLaunch().handleInput(event.target))return;
-  if(event.target.id==='task-draft-input'){const d=taskData(state.route.id);d.draft=event.target.value;d.checks=[];syncTaskReview();return;}
-  if(event.target.dataset.taskEvidence&&state.route.page==='task'){const key=event.target.dataset.taskEvidence;if(['reference','reason'].includes(key))taskData(state.route.id)[key]=event.target.value;return;}
+  if(event.target.id==='task-draft-input'){const d=taskData(state.route.id);d.draft=event.target.value;d.checks=[];syncTaskReview();saveTask();return;}
+  if(event.target.dataset.taskEvidence&&state.route.page==='task'){const key=event.target.dataset.taskEvidence;if(['reference','reason'].includes(key)){taskData(state.route.id)[key]=event.target.value;syncTaskReview();saveTask();}return;}
   if(getApplication().handle('input',event))return;
   const el=event.target;if(el.id==='practice-input'){lessonState.practice=el.value;lessonState.saved=false;return;}if(el.id==='course-search'){state.filters.query=el.value;syncCatalogURL();updateResults('courses');}
   else if(el.id==='topic-search'){state.forum.query=el.value;updateResults('research');}
@@ -183,7 +287,18 @@
   if(getLearning().handleChange(event.target))return;
   if(getApplication().handle('change',event))return;
   const el=event.target;
-  if(el.hasAttribute('data-task-check')&&state.route.page==='task'){const d=taskData(state.route.id);const i=Number(el.dataset.taskCheck);if(!TAI_PRACTICE.hasWork(d)){el.checked=false;return;}d.checks=el.checked?[...new Set([...d.checks,i])]:d.checks.filter(n=>n!==i);syncTaskReview();return;}
+  if(el.id==='task-local-save'&&state.route.page==='task'){
+   const requested=el.checked;
+   if(!requested&&!window.confirm(taskCopy()[9])){syncTaskSaving();return;}
+   if(!TAI_TASK_DRAFTS.setEnabled(requested)){syncTaskSaving(true);return;}
+   if(requested)saveTask();
+   else {
+    for(const [id,data] of Object.entries(taskState))if(TAI_TASK_DRAFTS.hasData(data))unsavedTasks.add(id);
+    syncTaskSaving();
+   }
+   return;
+  }
+  if(el.hasAttribute('data-task-check')&&state.route.page==='task'){const d=taskData(state.route.id);const i=Number(el.dataset.taskCheck);if(!canReviewTask(state.route.id,d)){el.checked=false;return;}d.checks=el.checked?[...new Set([...d.checks,i])]:d.checks.filter(n=>n!==i);syncTaskReview();saveTask();return;}
   if(el.id==='member-direction'&&TAI_CURRICULUM.candidateDirections.some(d=>d.id===el.value)){commerceState.direction=el.value;render({keepScroll:true});document.getElementById('member-direction')?.focus();return;}
   if(el.name==='lesson-choice'){lessonState.selected=Number(el.value);lessonState.checked=false;return;}if(el.id==='language-select')changeLanguage(el.value);
   else if(['age-filter','path-filter','access-filter','direction-filter'].includes(el.id)){state.filters[el.id.split('-')[0]]=el.value;syncCatalogURL(true);updateResults('courses');}
@@ -198,6 +313,7 @@
   if(form.id==='note-form'){const id=form.dataset.topic;const note=(state.noteDrafts[id]||'').trim();if(!note){notify(t('noteEmpty'));return;}state.notes[id]=[...(state.notes[id]||[]),note.slice(0,2000)];state.noteDrafts[id]='';document.getElementById('notes-list').innerHTML=notesList(id);document.getElementById('note-input').value='';notify(t('noteAdded'));return;}
 
  });
+ window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(TAI_TASK_DRAFTS.prefix))syncTaskSaving();});
  window.addEventListener('hashchange',()=>{
   if(location.hash==='#main')return;
   state.route=parseRoute(location.hash);state.menu=false;

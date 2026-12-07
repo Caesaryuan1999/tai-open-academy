@@ -23,10 +23,10 @@
  }
  function filterCourses(courses,{query='',track='',level='',savedOnly=false,saved=[],age='',path='',access='',direction=''}={}){
   const q=query.trim().toLocaleLowerCase();
-  return courses.filter(c=>(!q||(c.title+' '+c.description).toLocaleLowerCase().includes(q))&&(track===''||c.track===Number(track))&&(level===''||c.level===Number(level))&&(!savedOnly||saved.includes(c.id))&&(!age||c.ages?.includes(age))&&(!path||c.path===path)&&(!access||c.access===access)&&(!direction||c.directionId===direction));
+  return courses.filter(c=>(!q||[c.title,c.description,c.outcome,c.exercise?.title,c.exercise?.outcome].filter(Boolean).join(' ').toLocaleLowerCase().includes(q))&&(track===''||c.track===Number(track))&&(level===''||c.level===Number(level))&&(!savedOnly||saved.includes(c.id))&&(!age||c.ages?.includes(age))&&(!path||c.path===path)&&(!access||c.access===access)&&(!direction||c.directionId===direction));
  }
  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const catalogValues={age:['6-9','10-12','13-17','18-24','25-39','40-49','50-60'],direction:['foundation','film','visual-design','marketing','office-automation','data-analysis','app-development','knowledge-support','teaching-design','ai-quality','fde'],path:['core','film','fde','everyday'],access:['free','member','studio'],level:['1','2','3','4'],track:['0','1','2','3','4','5']};
+ const catalogValues={view:['practice','all'],show:['12','18','24'],age:['6-9','10-12','13-17','18-24','25-39','40-49','50-60'],direction:['foundation','film','visual-design','marketing','office-automation','data-analysis','app-development','knowledge-support','teaching-design','ai-quality','fde'],path:['core','film','fde','everyday'],access:['free','member','studio'],level:['1','2','3','4'],track:['0','1','2','3','4','5']};
  function catalogFilters(params){
   const filters={};
   for(const [key,values] of Object.entries(catalogValues)){const value=params.get(key);if(values.includes(value))filters[key]=value;}
@@ -48,7 +48,15 @@
   if(clean==='/lesson/c01')return{page:'lesson',id:'c01'};
   if(clean==='/ai'){const course=new URLSearchParams(query).get('course');return{page:'ai',...(validCourse(course)?{course}:{})};}
   if(['/public','/membership','/framework','/status','/ai','/ai-demo'].includes(clean))return{page:clean.slice(1)};
-  const task=clean.match(/^\/task\/(c01|c21|c13|c17)$/);if(task){const source=new URLSearchParams(query).get('source');const valid=['scope','outcome','step-1','step-2','step-3','criteria'].some(section=>source===task[1]+'-'+section);return{page:'task',id:task[1],...(valid?{source}:{})};}
+  const task=clean.match(/^\/task\/(c01|c21|c13|c17)$/);
+  if(task){
+   const params=new URLSearchParams(query), source=params.get('source');
+   const valid=['scope','outcome','step-1','step-2','step-3','criteria'].some(section=>source===task[1]+'-'+section);
+   const route={page:'task',id:task[1]};
+   if(valid)route.source=source;
+   else if(params.get('resume')==='1')route.resume=true;
+   return route;
+  }
   if(clean==='/courses')return{page:'courses',...catalogFilters(new URLSearchParams(query))};
   if(['/about','/courses','/research'].includes(clean))return{page:clean==='/about'?'about':clean==='/courses'?'courses':'research'};
   if(clean==='/apply'){const params=new URLSearchParams(query),course=params.get('course'),plan=params.get('plan');return{page:'apply',...(validCourse(course)?{course}:{}),...(course==='c13'&&['recorded','mentor'].includes(plan)?{plan}:{})};}

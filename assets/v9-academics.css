@@ -48,6 +48,19 @@
 .v8-availability.is-open {color:#11675b}
 .v8-availability.is-guided {color:#012ea7}
 .v8-availability.is-planned {color:#526681}
+
+.catalog-views {display:flex;flex-wrap:wrap;gap:8px;margin-block:0 20px}
+.catalog-views button {font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid #8294ad;background:#fff;color:#213a57;cursor:pointer}
+.catalog-views button[aria-pressed="true"] {border-color:#0737a9;background:#0737a9;color:#fff}
+.catalog-views button:focus-visible,.catalog-secondary-link:focus-visible {outline:3px solid #315bd2;outline-offset:3px}
+.catalog-views bdi {white-space:nowrap}
+.v8-course-card .catalog-outcome-label {display:block;font-size:.82em;color:#304864;font-weight:650}
+.v8-course-card .catalog-secondary-link {display:inline-flex;align-items:center;align-self:flex-start;gap:8px;min-height:44px;margin-block:0 8px;color:#0737a9;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
+.catalog-secondary-link svg {width:16px;height:16px}
+@media (max-width:600px) {
+ .catalog-views {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-views button {line-height:1.4;padding:9px 8px;overflow-wrap:anywhere}
+}
 .v8-card-visual {
   background-color:#f0f6ff;
   background-image:none;

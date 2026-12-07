@@ -17,3 +17,15 @@
 .task-workspace [id^="source-"]:focus{outline:2px solid var(--accent,#012ea7);outline-offset:5px}
 .task-counter{line-height:1.7}
 @media(max-width:600px){.depth-source{padding:18px}.depth-record{padding-block:18px}}
+.task-editor-jump{margin-block-start:.5rem}
+.task-workspace #task-draft-input{scroll-margin-block-start:6rem}
+.task-save-options{margin-block:1rem;padding:1rem;border:1px solid var(--line,#d8e3f2);border-radius:12px;overflow-wrap:anywhere}
+.task-save-options label{display:flex;align-items:center;gap:.65rem;min-height:44px;font-weight:600;line-height:1.5}
+.task-save-options input{flex:none;width:1.1rem;height:1.1rem}
+.task-save-options .help{margin:.35rem 0}
+.task-save-options .text-link{min-height:44px}
+.task-save-options [hidden]{display:none}
+.task-source-inline{border-block-end:1px solid var(--line,#d8e3f2);margin-block-end:1rem;padding-block-end:.45rem}
+.task-source-inline summary{color:var(--accent,#012ea7);font-weight:600;cursor:pointer;min-height:44px;line-height:1.5;padding-block:.65rem}
+.task-source-inline p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.task-source-inline .text-link{min-height:44px}
