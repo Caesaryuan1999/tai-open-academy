@@ -1,0 +1,78 @@
+/* V6: luminous spatial computing; controls retain their ordinary learning purpose. */
+:root{--neural-cyan:#86e8ee;--neural-blue:#649cff;--neural-surface:#081018}
+.neural-hero.ai-hero{background:#060b11;min-height:820px;border-bottom-color:#1e3944}
+.neural-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 42%,#15304455,transparent 58%);pointer-events:none}
+.neural-hero .motion-grid{grid-template-columns:1fr 1.02fr;gap:16px;min-height:820px;padding-block:64px 36px}
+.neural-hero .motion-copy{padding-bottom:0;z-index:2;pointer-events:none}
+.neural-hero .motion-copy a,.neural-hero .motion-copy button{pointer-events:auto}
+.neural-hero .motion-copy h1{font-size:clamp(48px,5.2vw,78px);font-weight:450;letter-spacing:-.04em;line-height:1.18;position:relative;max-width:650px;margin-bottom:30px;text-wrap:balance}
+.hero-ai{font-style:normal;color:var(--neural-cyan);text-shadow:0 0 55px #76eaf03b}
+.neural-hero .motion-intro{font-size:16px;max-width:460px;color:#b3c0ca;line-height:1.9}
+.neural-hero .hero-actions .btn{min-height:50px}
+.neural-hero .hero-actions .btn:first-child{background:#e1c68b;border-color:#e1c68b}
+.neural-hero .hero-actions .btn.secondary{border-color:#466470;background:#0b172240}
+.neural-hero .hero-actions .btn.secondary:hover{background:#1a3546}
+.neural-lab-link{display:flex;align-items:center;gap:10px;margin-top:30px;padding:10px 0;min-height:44px;font-size:13px;color:var(--neural-cyan);background:none;border:0;cursor:pointer;text-align:start;max-width:100%;line-height:1.6}
+.neural-lab-link svg{width:18px;height:18px;flex-shrink:0;transition:transform .2s}
+.neural-lab-link svg:last-child{margin-inline-start:9px}
+.neural-lab-link:hover svg:last-child{transform:translateX(5px)}
+.neural-hero .motion-signature{margin-top:36px;font-size:10px;color:#96a9b4}
+.neural-hero .motion-experience{padding-top:0;min-width:0;position:relative;z-index:1}
+.neural-fullscreen{position:absolute;inset-inline-end:-25px;top:-30px;z-index:5;display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid #355261;background:#08131de6;color:#c0dbe9;border-radius:4px;font-size:11px;cursor:pointer}
+.neural-fullscreen[hidden]{display:none}
+.neural-fullscreen svg{width:17px;height:17px}
+.neural-fullscreen:hover{background:#1d3d50;border-color:#78b1bd}
+.neural-hero .motion-experience:fullscreen{background:#050a10;width:100vw;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;overflow:auto;padding:20px 24px;gap:0}
+.neural-hero .motion-experience:fullscreen .motion-stage{width:min(1200px,100%);height:100%;min-height:220px;margin:0 auto}
+.neural-hero .motion-experience:fullscreen .motion-panel{width:min(650px,100%);margin:0 auto}
+.neural-hero .motion-experience:fullscreen .neural-node-labels{display:none}
+.neural-hero .motion-experience:fullscreen .neural-fullscreen{position:fixed;top:20px;inset-inline-end:24px}
+.neural-hero .motion-experience:fullscreen .motion-caption{min-height:0}
+.neural-hero .motion-stage{height:535px;margin:-62px -80px -18px;cursor:grab;touch-action:pan-y;overflow:visible}
+.neural-hero .motion-stage:active{cursor:grabbing}
+.neural-hero .motion-stage:after{box-shadow:none;background:linear-gradient(90deg,#060b1120,transparent 15%,transparent 90%,#060b1120);pointer-events:none}
+.neural-hero .motion-stage canvas{pointer-events:auto;touch-action:pan-y;z-index:1}
+.field-reticle{position:absolute;inset:20px 25px 36px;border-inline:1px solid #5bc4d51a;pointer-events:none;clip-path:polygon(0 0,13% 0,13% 1px,1px 1px,1px 100%,0 100%,0 0,100% 0,100% 100%,87% 100%,87% calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) 0);border-block:1px solid #5bc4d54a}
+.neural-hero .motion-stage-index{color:#8ba6b5;z-index:2;bottom:26px;inset-inline-end:50px}
+.neural-node-labels{position:absolute;inset:0 0 auto;height:410px;pointer-events:none;z-index:2}
+.neural-node-labels span{position:absolute;display:flex;align-items:center;gap:8px;padding:8px 12px;color:#a6c7d6;font-size:10px;line-height:1.4;background:#08111ad9;border:1px solid #38505d;border-radius:3px;box-shadow:0 6px 20px #0004}
+.neural-node-labels span:before{content:"";width:5px;height:5px;background:var(--neural-cyan);border-radius:50%;box-shadow:0 0 10px #86e8ee90}
+.neural-node-labels span:nth-child(1){top:8%;inset-inline-start:-8px}
+.neural-node-labels span:nth-child(2){top:36%;inset-inline-end:-14px;color:#d2c2f8;border-color:#5b5079}
+.neural-node-labels span:nth-child(2):before{background:#bca2fb}
+.neural-node-labels span:nth-child(3){bottom:3%;inset-inline-start:36px;color:#dfcfac;border-color:#5d553e}
+.neural-node-labels span:nth-child(3):before{background:#e1c68b}
+.neural-hero .motion-panel{background:linear-gradient(135deg,#101e29d9,#0a121bd9);border:1px solid #2b434f;border-radius:12px;padding:12px 18px 16px;margin:0 0 0 12px;position:relative;z-index:3;box-shadow:0 18px 48px #0005}
+.neural-hero .motion-controls{gap:8px}
+.neural-hero .motion-modes{gap:2px}
+.neural-hero .motion-modes button{color:#a1b3c2;min-height:42px;border-radius:5px;padding-inline:13px}
+.neural-hero .motion-modes button:hover{background:#1a3342}
+.neural-hero .motion-modes button[aria-pressed=true]{background:#173340;color:#b7f8fb}
+.neural-hero .motion-modes button[aria-pressed=true]:after{background:var(--neural-cyan);box-shadow:0 0 10px #8beaf455}
+.neural-hero .motion-modes button span{color:#9cb0bf}
+.neural-hero .motion-pause{width:42px;height:42px;border-color:#45616f;color:#b2d4df}
+.neural-hero .motion-pause:hover{background:#1c3946;color:#fff}
+.neural-instruments{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px;border-bottom:1px solid #29404c;margin-bottom:0}
+.neural-pulse{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;background:#163847;border:1px solid #3d7a89;border-radius:4px;font-size:12px;line-height:1.4;color:#b9f5fa;cursor:pointer;transition:background .2s,box-shadow .2s}
+.neural-pulse svg{width:15px;height:15px;flex-shrink:0}
+.neural-pulse:hover{background:#215365;box-shadow:0 0 22px #65d9e51a}
+.neural-pulse:active{transform:scale(.97)}
+.neural-pulse:disabled{opacity:.45;cursor:default;box-shadow:none}
+.neural-intensity{display:grid;grid-template-columns:auto minmax(60px,90px);gap:9px;align-items:center;color:#a6bdcb;font-size:11px;line-height:1.5}
+.neural-intensity input{width:100%;min-width:0;accent-color:var(--neural-cyan);height:32px;cursor:pointer}
+.neural-hero .motion-caption{padding-top:15px;min-height:112px}
+.neural-hero .motion-caption h2{font-size:17px;color:#e6f3f9;margin-bottom:7px;line-height:1.45;letter-spacing:-.02em}
+.neural-hero .motion-caption p{font-size:12px;color:#b2c0cb;line-height:1.7;margin:0 0 9px}
+.neural-hero .motion-caption a{color:#dcca9c}
+.neural-hero .motion-hint{font-size:10px;color:#99b1c1;margin:8px 4px 0}
+.neural-hero .motion-copy h1 span{position:relative}
+.neural-hero .motion-copy h1 span:last-child:after{content:"";display:block;height:2px;width:56px;background:var(--neural-cyan);margin-top:26px;box-shadow:0 0 22px #8ee7ef77}
+[dir=rtl] .neural-lab-link:hover svg:last-child{transform:scaleX(-1) translateX(5px)}
+[lang=zh] .neural-hero .motion-copy h1{font-size:clamp(46px,5vw,74px);line-height:1.23;letter-spacing:-.035em}
+[lang=ru] .neural-hero .motion-copy h1{font-size:clamp(40px,4.3vw,66px)}
+[dir=rtl] .neural-hero .motion-copy h1{letter-spacing:0;line-height:1.3}
+@media(min-width:1600px){.neural-hero .motion-grid{min-height:900px}.neural-hero .motion-stage{height:600px;margin-top:-60px}.neural-node-labels{height:460px}}
+@media(max-width:1100px){.neural-hero .motion-grid{gap:5px;min-height:800px}.neural-hero .motion-stage{height:460px;margin-inline:-42px;margin-top:-34px}.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:50px}.neural-hero .motion-panel{margin-inline-start:5px;padding-inline:12px}.neural-intensity{grid-template-columns:1fr;gap:0}.neural-instruments{gap:12px}.neural-node-labels{height:350px}.neural-hero .motion-caption{min-height:140px}.neural-hero .motion-modes button{padding-inline:9px}}
+@media(max-width:800px){.neural-hero.ai-hero{min-height:0}.neural-hero .motion-grid{grid-template-columns:1fr;min-height:0;padding-block:45px 30px;gap:8px}.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:clamp(40px,7vw,58px);max-width:670px}.neural-hero .motion-copy h1 span:last-child:after{margin-top:20px}.neural-hero .motion-intro{max-width:560px;font-size:15px}.neural-hero .motion-signature{display:none}.neural-lab-link{margin-top:17px}.neural-hero .motion-experience{margin-top:4px}.neural-fullscreen{top:4px;inset-inline-end:0}.neural-hero .motion-stage{height:440px;margin:0 -35px -14px}.neural-hero .motion-panel{margin:0;max-width:620px;margin-inline:auto}.neural-node-labels{height:380px;inset-inline:20px}.neural-node-labels span:nth-child(1){top:12%}.neural-node-labels span:nth-child(2){top:45%}.neural-intensity{grid-template-columns:auto 100px;gap:10px}.neural-hero .motion-caption{min-height:108px}.neural-hero .motion-hint{display:block}}
+@media(max-width:480px){.neural-hero .motion-grid{padding-top:33px}.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:39px;line-height:1.25}[lang=ru] .neural-hero .motion-copy h1{font-size:34px}.neural-hero .motion-intro{font-size:14px}.neural-lab-link{font-size:12px;gap:8px}.neural-lab-link svg:last-child{margin-inline-start:0}.neural-hero .motion-stage{height:340px;margin-inline:-23px}.neural-node-labels{height:290px;inset-inline:0}.neural-node-labels span{font-size:9px;padding:5px 8px}.neural-node-labels span:nth-child(2){inset-inline-end:0}.neural-hero .motion-panel{padding:10px 12px 13px}.neural-hero .motion-modes button{padding-inline:8px;font-size:12px;gap:5px}.neural-instruments{gap:10px}.neural-pulse{font-size:11px;padding-inline:9px}.neural-intensity{grid-template-columns:1fr;gap:0;font-size:10px;max-width:130px;min-width:74px}.neural-intensity input{height:24px}.neural-hero .motion-caption{min-height:136px}.neural-hero .motion-caption h2{font-size:16px}.neural-hero .motion-caption .text-link{font-size:11px}.neural-hero .motion-hint{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.neural-lab-link svg,.neural-pulse{transition:none}.neural-lab-link:hover svg:last-child,.neural-pulse:active{transform:none}[dir=rtl] .neural-lab-link:hover svg:last-child{transform:scaleX(-1)}}

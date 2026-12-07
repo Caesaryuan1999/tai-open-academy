@@ -1,0 +1,146 @@
+/* V9 · a bright, precise learning workspace. Effects support genuine state changes. */
+.learning-page{
+  --learning-evidence:#012ea7;
+  --learning-surface:#fff;
+  --learning-edge:#d8e3f2;
+  --learning-soft:#f2f7ff;
+  --learning-ink:#11233f;
+  --learning-muted:#526681;
+  --learning-blue:#012ea7;
+  color:var(--learning-ink);
+}
+.learning-page .learning-heading{position:relative;isolation:isolate;max-width:none}
+.learning-page .learning-heading::after{content:"";position:absolute;z-index:-1;inset-block:12px;inset-inline:auto 0;width:min(34%,380px);background:radial-gradient(ellipse at 68% 46%,#012ea710,transparent 67%);pointer-events:none}
+.learning-page .learning-heading>p:not(.eyebrow){color:var(--learning-muted)}
+.learning-page .learning-service{background:#edf5ff;border-color:#d1e2fa;box-shadow:inset 0 1px 0 #fff}
+.learning-page .learning-service p{color:#425e7e}
+.learning-page .learning-badge{border-color:#bbcfe9;background:#fff;color:#34597c;box-shadow:0 1px 3px #17447b06}
+.learning-page .learning-panel,.learning-page .learning-result,.learning-page .learning-details{background:var(--learning-surface);border-color:var(--learning-edge);box-shadow:0 8px 36px -22px #255b9c30,inset 0 1px 0 #fff}
+.learning-page .learning-panel>p,.learning-page .learning-panel .learning-small,.learning-page .learning-small,.learning-page .learning-input-meta,.learning-page .learning-details,.learning-page .learning-details>p{color:var(--learning-muted)}
+.learning-page .learning-preview{background:radial-gradient(ellipse at 100% 0,#e9f6ff 0,transparent 50%),#fff;border-top-color:#b9d9fa}
+.learning-page .learning-preview-label{color:#012ea7}
+.learning-page .learning-tabs{background:#eef3fb;border-color:#dbe5f3;box-shadow:inset 0 1px 2px #25497704}
+.learning-page .learning-tabs button{color:#47617e;background:transparent;min-height:44px;transition:background-color 170ms ease,color 170ms ease,box-shadow 170ms ease}
+.learning-page .learning-tabs button:hover{background:#e1ebfc;color:#174d99}
+.learning-page .learning-tabs button[aria-pressed=true],.learning-page .learning-tabs button[aria-pressed=true]:hover{background:var(--brand-yellow);color:var(--brand-blue);box-shadow:0 0 0 1px var(--brand-blue) inset;}
+.learning-page .learning-tabs button:focus-visible,.learning-page summary:focus-visible,.learning-page .learning-password button:focus-visible{outline:2px solid #012ea7;outline-offset:4px}
+.learning-page .learning-example{border-color:#d8e3f2;background:#fff;box-shadow:0 3px 12px #234c8005;animation:v9-workspace-enter 260ms cubic-bezier(.2,.7,.2,1)}
+.learning-page .learning-example-role{color:#62718a}
+.learning-page .learning-example-input{color:#203954}
+.learning-page .learning-example-response{background:linear-gradient(115deg,#f0f6ff,#f8fcff);border-color:#dae7f7}
+.learning-page .learning-example-response p{color:#284465}
+.learning-page .learning-source-mark{border-color:#b9d3f6;background:#e3efff;color:#012ea7;box-shadow:inset 0 1px 0 #fff}
+.learning-page .learning-preview-source,.learning-page .learning-source-detail{border-color:#c6daf4;background:#f5f9ff;box-shadow:0 1px 0 #fff inset;transition:background-color 180ms ease,border-color 180ms ease}
+.learning-page .learning-preview-source:hover,.learning-page .learning-source-detail:hover{background:#edf5ff;border-color:#93b9ed}
+.learning-page .learning-preview-source[open],.learning-page .learning-source-detail[open]{background:#fff;border-color:#a4c6f3}
+.learning-page .learning-preview-source summary,.learning-page .learning-source-detail summary{color:#012ea7}
+.learning-page .learning-source-detail summary span{color:#526681}
+.learning-page .learning-preview-source blockquote,.learning-page .learning-preview-source ul,.learning-page .learning-checks blockquote,.learning-page .learning-sources blockquote{color:#36516f;border-inline-start-color:#6d9fe3}
+.learning-page .learning-preview-source .text-link,.learning-page .learning-preview-task,.learning-page .learning-source-detail>a,.learning-page .learning-sources a,.learning-page .learning-details a{color:#012ea7;text-decoration-color:#99bdf1}
+.learning-page .learning-preview-task{min-height:44px;align-items:center;margin-top:14px}
+.learning-page .learning-field,.learning-page .learning-checkbox{color:#263e5b}
+.learning-page .learning-field input,.learning-page .learning-field textarea,.learning-page .learning-field select{background:#fff;border-color:#7c8faa;color:#11233f;box-shadow:0 1px 2px #153a6804;min-height:48px;transition:box-shadow 170ms ease,border-color 170ms ease,background-color 170ms ease}
+.learning-page .learning-field input:hover,.learning-page .learning-field textarea:hover,.learning-page .learning-field select:hover{border-color:#627ea1}
+.learning-page .learning-field input:focus,.learning-page .learning-field textarea:focus,.learning-page .learning-field select:focus{background:#fff;border-color:#012ea7;outline:2px solid #012ea7;outline-offset:2px;box-shadow:0 0 0 5px #012ea70c}
+.learning-page .learning-field input::placeholder,.learning-page .learning-field textarea::placeholder{color:#64758b;opacity:1}
+.learning-page .learning-field textarea[readonly]{opacity:1;background:#f2f5fa;color:#526681}
+.learning-page .learning-password{background:#fff;border-color:#7c8faa;box-shadow:0 1px 2px #153a6804}
+.learning-page .learning-password:focus-within{border-color:#012ea7;outline:2px solid #012ea7;outline-offset:2px;box-shadow:0 0 0 5px #012ea70c}
+.learning-page .learning-password input,.learning-page .learning-password input:hover,.learning-page .learning-password input:focus{background:transparent;border:0;outline:0;box-shadow:none}
+.learning-page .learning-password button{color:#012ea7;min-height:44px;transition:background-color 170ms ease}
+.learning-page .learning-password button:hover{background:#eaf2ff}
+.learning-page .learning-checkbox input{accent-color:#012ea7}
+.learning-page .learning-help{border-color:#d8e3f2}
+.learning-page .learning-help summary{color:#263e5b}
+.learning-page .learning-help p,.learning-page .learning-help li{color:#526681}
+.learning-page .learning-help summary:hover{color:#012ea7}
+.learning-page .learning-privacy-summary li{color:#526681;border-inline-start-color:#a1bfe5}
+.learning-page .learning-context{color:#28558b;border-inline-start-color:#77a5e6}
+.learning-page .learning-result{background:#fff;border-color:#b9d4f5;box-shadow:0 8px 30px -20px #012ea726}
+.learning-page .learning-output,.learning-page .learning-result h2,.learning-page .learning-result h3{color:#11233f}
+.learning-page .learning-checks p{color:#526681}
+.learning-page .learning-checks>li,.learning-page .learning-sources>li{border-color:#d8e3f2}
+.learning-page .learning-alert{background:#fff3f1;border-color:#ebc0b8;color:#a52e27;box-shadow:none}
+.learning-page .learning-alert p{color:#a52e27}
+.learning-page .learning-notice,.learning-page .learning-human-needed{background:#edf5ff;border-inline-start-color:#012ea7;color:#244e81}
+.learning-page .learning-panel .learning-pending{color:#012ea7!important}
+.learning-page .learning-pending::before{width:14px;height:14px;border-radius:50%;background:transparent;border:2px solid #bfd5f6;border-top-color:#012ea7;animation:v9-learning-wait 850ms linear infinite}
+.learning-page .learning-usage dt,.learning-page .learning-empty{color:#526681}
+.learning-page .learning-usage dd,.learning-page .learning-details summary{color:#263e5b}
+.learning-page .learning-danger{border-color:#e6d6d4}
+.learning-page .learning-danger summary{color:#a52e27}
+.learning-page .learning-danger p{color:#526681}
+.learning-page .learning-ticket{border-color:#d8e3f2;background:#fff}
+.learning-page .learning-ticket-reply{border-inline-start-color:#4b86dc;background:#f0f6ff}
+.learning-page .learning-ticket-reply h4,.learning-page .learning-ticket details summary{color:#012ea7}
+.learning-page .learning-ticket-reply p{color:#284465}
+.learning-page .btn{min-height:44px}
+.learning-page .btn:disabled{opacity:1;background:#e9eef5;color:#5c6c81;border-color:#ccd7e5;box-shadow:none;transform:none}
+.learning-page .btn:not(.secondary):not(:disabled){background:var(--brand-yellow);border-color:var(--brand-blue);color:var(--brand-blue);}
+.learning-page .btn:not(.secondary):not(:disabled):hover{background:var(--brand-yellow-hover);border-color:var(--brand-blue);box-shadow:0 5px 16px -7px #012ea733;}
+.learning-page .btn.secondary:not(:disabled){background:#fff;border-color:#b6c8df;color:#244d80}
+.learning-page .btn.secondary:not(:disabled):hover{background:#edf4ff;border-color:#7fa7dd}
+
+/* Application shares the same document-like surface and precise blue controls. */
+.apply-layout{color:#11233f}
+.apply-layout .apply-intro>p{color:#526681}
+.apply-layout .apply-intro .eyebrow{color:#012ea7}
+.apply-layout .apply-intro .notice{background:#edf5ff;border-color:#c7dcf7;color:#35587e}
+.apply-layout .apply-intro .notice p,.apply-layout .selected-pathway p{color:#526681}
+.apply-layout .selected-pathway{background:#fff;border-color:#d2e0f1;box-shadow:0 7px 28px -23px #285b9e30}
+.apply-layout .selected-pathway summary{color:#526681}
+.apply-layout .selected-pathway summary strong{color:#163b6b}
+.apply-layout .pathway-pending{background:#f3f8ff;border-color:#b7cde9;box-shadow:none}
+.apply-layout .pathway-pending>p:first-child{color:#365879}
+.apply-layout .form-shell{background:linear-gradient(145deg,#fff 65%,#f8fbff);border-color:#d2e0f1;box-shadow:0 18px 55px -32px #285b9e38,inset 0 1px 0 #fff}
+.apply-layout .form-shell .intro{color:#526681}
+.apply-layout .route-options legend,.apply-layout .field>label,.apply-layout .check-field{color:#263e5b}
+.apply-layout .radio-option{background:#fff;border-color:#b9cbe2;box-shadow:0 1px 2px #173b6904;transition:background-color 170ms ease,border-color 170ms ease,box-shadow 170ms ease}
+.apply-layout .radio-option input,.apply-layout .check-field input{accent-color:#012ea7}
+.apply-layout .radio-option strong{color:#263e5b}
+.apply-layout .radio-option small{color:#526681}
+.apply-layout .radio-option:hover{background:#f3f7ff;border-color:#8fb4e6}
+.apply-layout .radio-option.selected,.apply-layout .radio-option:has(input:checked){background:#fff8d9;border-color:var(--brand-blue);box-shadow:none;}
+.apply-layout .radio-option.selected strong,.apply-layout .radio-option:has(input:checked) strong{color:#012ea7}
+.apply-layout .radio-option:has(input:focus-visible){outline:2px solid #012ea7;outline-offset:3px}
+.apply-layout .field input,.apply-layout .field select,.apply-layout .field textarea{background:#fff;border-color:#7c8faa;color:#11233f;box-shadow:0 1px 2px #153a6804;transition:border-color 170ms ease,box-shadow 170ms ease}
+.apply-layout .field input:hover,.apply-layout .field select:hover,.apply-layout .field textarea:hover{border-color:#627ea1}
+.apply-layout .field input:focus,.apply-layout .field select:focus,.apply-layout .field textarea:focus{background:#fff;border-color:#012ea7;outline:2px solid #012ea7;outline-offset:2px;box-shadow:0 0 0 5px #012ea70c}
+.apply-layout .field input::placeholder,.apply-layout .field textarea::placeholder{color:#64758b;opacity:1}
+.apply-layout .help{color:#526681}
+.apply-layout .error-message,.apply-layout .field.error>label{color:#a52e27}
+.apply-layout .field.error input,.apply-layout .field.error select,.apply-layout .field.error textarea{border-color:#bf5147;background:#fff9f8}
+.apply-layout .form-alert{background:#fff3f1;border:1px solid #ebc0b8;color:#a52e27}
+.apply-layout .steps{border-color:#d8e3f2}
+.apply-layout .steps li{color:#62718a}
+.apply-layout .steps .step-number{background:#edf3fb;border-color:#cad9ee;color:#526681;box-shadow:inset 0 1px 0 #fff}
+.apply-layout .steps li.active{color:#012ea7}
+.apply-layout .steps li.active .step-number{background:var(--brand-yellow);border-color:var(--brand-blue);color:var(--brand-blue);box-shadow:none;}
+.apply-layout .steps li.done{color:#375f94}
+.apply-layout .steps li.done .step-number{background:#dfeeff;border-color:#bfd5f6;color:#012ea7}
+.apply-layout .recommendation{background:linear-gradient(125deg,#edf5ff,#f8fcff);border-color:#c1d8f6;box-shadow:inset 0 1px 0 #fff}
+.apply-layout .recommendation h3{color:#163b6b}
+.apply-layout .recommendation p{color:#526681}
+.apply-layout .recommendation .eyebrow,.apply-layout .recommendation .text-link{color:#012ea7}
+.apply-layout .application-review{border-color:#cbdcf0;background:#f8fbff}
+.apply-layout .application-review>summary{color:#244d80}
+.apply-layout .review-block{border-color:#d8e3f2}
+.apply-layout .review-block button{color:#012ea7;background:transparent}
+.apply-layout .review-block button:hover{background:#eaf2ff}
+.apply-layout .review-block dt{color:#526681}
+.apply-layout .review-block dd{color:#11233f}
+.apply-layout .choice-search-label{color:#526681!important}
+.apply-layout .form-actions{border-color:#d8e3f2}
+.apply-layout .btn{min-height:44px}
+.apply-layout .btn:not(.secondary){background:var(--brand-yellow);border-color:var(--brand-blue);color:var(--brand-blue);}
+.apply-layout .btn:not(.secondary):hover{background:var(--brand-yellow-hover);border-color:var(--brand-blue);}
+.apply-layout .btn.secondary{background:#fff;border-color:#b6c8df;color:#244d80}
+.apply-layout .btn.secondary:hover{background:#edf4ff;border-color:#7fa7dd}
+.apply-layout .success-icon{color:#012ea7;background:#e5f0ff;border:1px solid #bfd7f8;box-shadow:0 8px 24px -12px #012ea736}
+.apply-layout .success .reference{background:#edf4ff;border:1px solid #d4e3f7;color:#426183}
+.apply-layout .success .application-complete-actions .text-link{color:#012ea7}
+.apply-layout summary:focus-visible,.apply-layout .review-block button:focus-visible{outline:2px solid #012ea7;outline-offset:4px}
+@keyframes v9-workspace-enter{from{opacity:.72;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes v9-learning-wait{to{transform:rotate(360deg)}}
+@media(max-width:800px){.learning-page .learning-heading::after{display:none}.learning-page .learning-service{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.learning-page .learning-example,.learning-page .learning-pending::before{animation:none}.learning-page .learning-tabs button,.learning-page .learning-preview-source,.learning-page .learning-source-detail,.learning-page .learning-field input,.learning-page .learning-field textarea,.learning-page .learning-field select,.learning-page .learning-password button,.apply-layout .radio-option,.apply-layout .field input,.apply-layout .field select,.apply-layout .field textarea{transition:none}}

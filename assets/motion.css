@@ -1,0 +1,62 @@
+/* TAI V5: a live light sculpture, with quieter feedback around learning tasks. */
+:root{--motion-ivory:#f4f0e8;--motion-gold:#d8bd80;--motion-ice:#8bd7d1}
+.brand{gap:12px;flex-shrink:0;direction:ltr}
+.brand-wordmark{width:90px;height:27px;display:block}
+.brand-academy{font-size:12px;line-height:1.2;letter-spacing:.025em;color:var(--motion-ivory);font-weight:500;max-width:58px;white-space:normal}
+.header{transition:background-color .25s,border-color .25s}
+.header.is-scrolled{background:rgba(9,11,13,.96);border-bottom-color:#39362d}
+.header-inner{position:relative}
+#tai-read-progress{position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--motion-gold);transform:scaleX(0);transform-origin:left;pointer-events:none}
+[dir=rtl] #tai-read-progress{transform-origin:right}
+.desktop-nav a{position:relative}
+.desktop-nav a:after{content:"";position:absolute;inset-inline-start:0;bottom:-8px;width:100%;height:1px;background:var(--motion-gold);transform:scaleX(0);transform-origin:bottom right;transition:transform .25s ease}
+.desktop-nav a:hover:after,.desktop-nav a:focus-visible:after,.desktop-nav a.active:after{transform:scaleX(1);transform-origin:bottom left}
+.ai-hero.motion-hero{position:relative;min-height:760px;overflow:hidden;background:#090b0d;border-bottom:1px solid #242629}
+.motion-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:20px;align-items:center;min-height:760px;padding-block:68px 42px;position:relative}
+.motion-copy{position:relative;z-index:1;padding-bottom:40px;min-width:0}
+.motion-copy .motion-eyebrow{font-size:11px;letter-spacing:.2em;color:#c6ae7c;margin:0 0 28px;line-height:1.6}
+.motion-copy h1{font-size:clamp(48px,5vw,76px);line-height:1.14;font-weight:450;letter-spacing:-.055em;max-width:660px;margin:0 0 28px;color:var(--motion-ivory)}
+.motion-copy h1 span{display:block}
+.motion-copy .motion-intro{font-size:16px;line-height:1.9;color:#aeb3b7;max-width:470px;margin:0 0 30px}
+.motion-copy .hero-actions{gap:12px;flex-wrap:wrap}
+.motion-copy .hero-actions .btn{font-size:13px;padding:15px 19px;min-height:48px}
+.motion-signature{display:flex;align-items:center;gap:12px;margin-top:54px;color:#8b9198;font-size:9px;letter-spacing:.2em}
+.motion-signature span:first-child{color:var(--motion-gold);font-size:12px;letter-spacing:.1em}
+.motion-experience{min-width:0;position:relative;padding-top:4px}
+.motion-stage{position:relative;height:460px;overflow:hidden;margin:-44px -50px -3px;isolation:isolate}
+.motion-stage:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -35px 50px -35px #090b0d;pointer-events:none}
+.motion-stage canvas{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:pan-y}
+.motion-fallback{position:absolute;width:140px;height:140px;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.5}
+.canvas-ready .motion-fallback{display:none}
+.motion-stage-index{position:absolute;inset-inline-end:55px;bottom:14px;font-size:9px;letter-spacing:.15em;color:#73777d;font-variant-numeric:tabular-nums;direction:ltr}
+.motion-panel{position:relative;margin:0 10px;padding-top:10px;border-top:1px solid #343331}
+.motion-controls{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.motion-modes{display:flex;gap:4px;min-width:0;flex-wrap:wrap}
+.motion-modes button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:transparent;color:#999fa5;font-size:13px;padding:9px 14px;cursor:pointer;position:relative;transition:color .2s,background-color .2s}
+.motion-modes button span{font:10px ui-monospace,Consolas,monospace;color:#8b9198}
+.motion-modes button[aria-pressed=true]{color:var(--motion-ivory);background:#1c1c1a}
+.motion-modes button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;inset-inline:14px;height:1px;background:var(--motion-gold)}
+.motion-modes button:hover{color:var(--motion-ivory);background:#1c1c1a}
+.motion-pause{flex-shrink:0;background:transparent;border:1px solid #3c3e3f;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:#b6b7b6;transition:background-color .2s,color .2s}
+.motion-pause:hover{background:#22221e;color:var(--motion-gold)}
+.motion-pause svg{width:19px;height:19px}
+.motion-pause:disabled{opacity:.4;cursor:default}
+.motion-caption{padding:22px 4px 0;min-height:142px}
+.motion-caption h2{font-size:18px;font-weight:450;line-height:1.45;letter-spacing:-.025em;margin:0 0 8px;color:#ede9df}
+.motion-caption p{font-size:13px;line-height:1.8;color:#a4a8ac;max-width:450px;margin:0 0 12px}
+.motion-caption .text-link{font-size:12px;gap:8px;color:var(--motion-gold)}
+.motion-caption .text-link svg{width:16px;height:16px}
+.motion-hero .motion-hint{display:flex;gap:8px;align-items:center;color:#7e848b;font-size:10px;margin:18px 4px 0;line-height:1.5}
+.motion-hint svg{width:12px;height:12px;color:#9d926e}
+.motion-surface{position:relative;background-image:radial-gradient(300px circle at var(--pointer-x,50%) var(--pointer-y,0),rgba(216,189,128,0),transparent 75%);transition:transform .25s,border-color .25s,box-shadow .25s}
+@media(hover:hover){.motion-surface:hover{background-image:radial-gradient(300px circle at var(--pointer-x,50%) var(--pointer-y,0),rgba(216,189,128,.075),transparent 75%);border-color:#766a4e;transform:translateY(-4px);box-shadow:0 14px 40px #0003}.pathway-row,.research-row{transition:background-color .2s,padding-inline .25s}.pathway-row:hover,.research-row:hover{background-color:#d8bd8007;padding-inline:18px}.pathway-row>svg{transition:transform .25s}.pathway-row:hover>svg{transform:translateX(4px)}.btn svg,.text-link svg{transition:transform .25s}.btn:hover svg,.text-link:hover svg{transform:translateX(3px)}[dir=rtl] .btn:hover svg,[dir=rtl] .text-link:hover svg{transform:scaleX(-1) translateX(3px)}}
+.motion-modes button:focus-visible,.motion-pause:focus-visible{outline:2px solid var(--motion-gold);outline-offset:4px}
+[dir=rtl] .motion-copy h1{letter-spacing:0;line-height:1.35}
+[dir=rtl] .motion-copy .motion-eyebrow{letter-spacing:0;font-size:13px}
+[lang=zh] .motion-copy h1{letter-spacing:-.035em;line-height:1.24}
+[lang=ru] .motion-copy h1{font-size:clamp(42px,4.5vw,66px)}
+@media(min-width:1600px){.motion-stage{height:500px}.motion-grid{min-height:800px}}
+@media(max-width:1100px){.motion-grid{gap:8px}.motion-copy h1{font-size:50px}.motion-stage{margin-inline:-25px;height:410px}.motion-panel{margin-inline:0}.motion-modes button{padding-inline:10px;gap:5px}.motion-caption{min-height:165px}.motion-copy .hero-actions{align-items:flex-start;flex-direction:column}.motion-copy .hero-actions .btn{min-width:190px}}
+@media(max-width:800px){.ai-hero.motion-hero{min-height:0}.motion-grid{grid-template-columns:1fr;padding-block:48px 32px;min-height:0;gap:0}.motion-copy{padding:0}.motion-copy h1{font-size:clamp(40px,7.5vw,58px);max-width:660px}.motion-copy .motion-intro{max-width:540px;font-size:15px}.motion-copy .hero-actions{flex-direction:row}.motion-copy .hero-actions .btn{min-width:0}.motion-signature{display:none}.motion-experience{margin-top:12px}.motion-stage{height:360px;margin:0 -16px -8px}.motion-panel{max-width:600px;margin-inline:auto}.motion-caption{min-height:130px}.motion-hero .motion-hint{display:none}.motion-copy .motion-eyebrow{margin-bottom:22px}}
+@media(max-width:480px){.brand-wordmark{width:76px;height:23px}.brand-academy{font-size:10px;max-width:48px}.brand{gap:8px}.motion-grid{padding-top:36px}.motion-copy h1{font-size:39px;margin-bottom:20px}[lang=ru] .motion-copy h1{font-size:35px}.motion-copy .motion-intro{font-size:14px;margin-bottom:22px}.motion-copy .hero-actions{gap:9px}.motion-copy .hero-actions .btn{font-size:12px;padding:12px}.motion-stage{height:300px;margin-inline:-20px}.motion-controls{gap:5px}.motion-modes{gap:0}.motion-modes button{font-size:12px;gap:4px;padding:8px}.motion-modes button span{font-size:9px}.motion-caption{padding-top:20px;min-height:156px}.motion-caption h2{font-size:17px}.motion-caption p{font-size:12px}.motion-pause{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.motion-surface,.desktop-nav a:after,.header,.motion-modes button,.motion-pause,.pathway-row,.pathway-row>svg,.research-row,.btn svg,.text-link svg{transition:none!important}.motion-surface:hover,.pathway-row:hover>svg{transform:none}.btn:hover svg,.text-link:hover svg{transform:none}[dir=rtl] .btn:hover svg,[dir=rtl] .text-link:hover svg{transform:scaleX(-1)}}

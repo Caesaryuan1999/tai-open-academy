@@ -1,0 +1,210 @@
+/* V7: readable learning UI and softer, consistent controls. V6 graphics stay intact. */
+:root{
+ --radius:14px;--ui-control-radius:14px;--ui-panel-radius:20px;
+ --ui-text:#eceeea;--ui-body:#b9c1c8;--ui-muted:#a1adb9;
+ --ui-edge:rgba(170,191,205,.19);--ui-soft:rgba(176,199,214,.07);
+ --ui-ease:cubic-bezier(.22,.7,.3,1);
+}
+body{line-height:1.75;color:var(--ui-text);font-weight:400}
+button,input,textarea,select{font-family:inherit;letter-spacing:normal}
+button,a.btn{font-weight:500;line-height:1.5}
+h1,h2,h3{font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+p{color:var(--ui-body);text-wrap:pretty}
+[lang=zh] h1,[lang=zh] h2,[lang=zh] h3{letter-spacing:0;line-height:1.35}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.4}
+.section-head h2,.featured-copy h2,.invitation h2{line-height:1.3;letter-spacing:-.02em}
+.page-head h1,.learning-heading h1{font-size:clamp(36px,4.4vw,60px);line-height:1.2;letter-spacing:-.025em;max-width:1000px}
+.page-head>p:not(.eyebrow),.learning-heading>p:last-child{font-size:17px;line-height:1.85;max-width:74ch;margin-top:22px}
+.section-head>p,.featured-copy>p,.public-banner p,.invitation p{font-size:16px;line-height:1.85}
+.section-label,.eyebrow{letter-spacing:.065em;font-size:12px;line-height:1.65}
+.section-label{border-color:var(--ui-edge);padding-bottom:20px;margin-bottom:30px}
+.section-index,.course-code{font-family:inherit;letter-spacing:.04em}
+[lang=zh] .section-label,[lang=zh] .eyebrow{letter-spacing:.025em}
+[dir=rtl] .section-label,[dir=rtl] .eyebrow{letter-spacing:0}
+.text-link{font-size:15px;font-weight:500;gap:10px;line-height:1.6;text-underline-offset:5px}
+.help,.form-help{font-size:14px;line-height:1.8;color:var(--ui-muted)}
+
+/* Action hierarchy: a comfortable solid primary, quiet secondary, light text actions. */
+.btn,.btn.small{border-radius:var(--ui-control-radius);font-size:15px;font-weight:500;line-height:1.5;min-height:48px;padding:13px 22px;gap:14px;border-color:transparent;transition:background-color .22s var(--ui-ease),border-color .22s var(--ui-ease),color .22s var(--ui-ease),box-shadow .22s var(--ui-ease),transform .22s var(--ui-ease)}
+.btn{background:#dcc38d;color:#182026}
+.btn:hover{background:#ebd6aa;border-color:transparent;transform:translateY(-1px)}
+.btn.secondary{background:var(--ui-soft);border-color:transparent;color:#d5dde2}
+.btn.secondary:hover{background:rgba(180,205,220,.13);border-color:transparent}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.small{min-height:44px;font-size:14px;padding:10px 18px}
+.btn:disabled,.btn[aria-disabled=true]{transform:none;box-shadow:none;opacity:.5}
+.btn svg,.text-link svg{width:18px;height:18px;flex:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #a5e8ed;outline-offset:4px}
+.icon-btn,.course-card .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;border-color:transparent;background:#1c252c;color:#c0cdd5}
+.course-card .icon-btn{top:20px;inset-inline-end:20px}
+.course-card .icon-btn:hover{background:#2c3943}
+.course-card .icon-btn.active{background:#d9c18c;color:#182026}
+.desktop-nav{gap:20px}
+.desktop-nav a{font-size:14px;font-weight:400;color:#bec8d0;line-height:1.5;padding:12px 0}
+.desktop-nav a:after{bottom:3px;opacity:.8}
+.header-tools{gap:12px}.header-tools .btn.small{white-space:nowrap}
+.lang-control{border-radius:12px;padding-inline:8px;background:#b6ccdc06}
+.lang-control select{font-size:14px;min-height:44px}
+.menu-btn{border-radius:12px;min-width:44px;min-height:44px;background:var(--ui-soft);border-color:transparent}
+.mobile-nav a{font-size:16px;line-height:1.6;border-radius:10px;padding:13px 16px}
+.language-strip{padding-block:24px}.language-strip p{font-size:13px;line-height:1.7}
+.language-options{gap:6px}.language-options button{border:0;border-radius:10px;font-size:13px;padding:9px 13px;min-height:42px;transition:background-color .2s}
+.language-options button.active{background:#d8bd8010;color:#e5d4b1}
+.language-options button:hover{background:var(--ui-soft)}
+
+/* Hero: keep the field; let the headline and its controls breathe. */
+.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:clamp(46px,4.75vw,68px);line-height:1.25;letter-spacing:-.02em;font-weight:450;margin-bottom:30px}
+[lang=zh] .neural-hero .motion-copy h1{letter-spacing:0;line-height:1.3}
+[lang=ru] .neural-hero .motion-copy h1{font-size:clamp(40px,4.2vw,62px)}
+[dir=rtl] .neural-hero .motion-copy h1{letter-spacing:0;line-height:1.4}
+.neural-hero .motion-copy h1 span:last-child:after{display:none}
+.neural-hero .motion-copy .motion-intro{font-size:17px;line-height:1.95;max-width:480px;color:#b7c4ce;margin:0 0 32px}
+.neural-hero .motion-copy .hero-actions{gap:12px;margin-top:0}
+.neural-hero .motion-copy .hero-actions .btn{font-size:15px;min-height:52px;padding:14px 24px;border-radius:16px}
+.neural-hero .hero-actions .btn:first-child{background:#dcc38d;border-color:transparent}
+.neural-hero .hero-actions .btn:first-child:hover{background:#ead5a9}
+.neural-hero .hero-actions .btn.secondary{background:#bfd6e710;border-color:transparent}
+.neural-hero .hero-actions .btn.secondary:hover{background:#bfd6e71d}
+.neural-lab-link{font-size:14px;line-height:1.8;gap:10px;margin-top:21px;border-radius:10px;padding:12px 0;color:#a0dce2}
+.neural-hero .motion-signature{margin-top:37px;letter-spacing:.09em;color:#9dabb6}
+.neural-hero .motion-panel{padding:18px 22px 20px;border:0;border-radius:22px;background:linear-gradient(135deg,#12202adc,#0c1720ed);box-shadow:0 18px 42px #0004}
+.neural-hero .motion-stage{height:510px}
+.neural-hero .motion-controls{gap:14px;align-items:flex-start}
+.neural-hero .motion-modes{display:flex;gap:4px;padding:4px;background:#020b114d;border-radius:15px;min-width:0}
+.neural-hero .motion-modes button{font-size:14px;font-weight:400;min-height:44px;padding:10px 17px;border-radius:11px;gap:7px;background:transparent;color:#aebfc9}
+.neural-hero .motion-modes button[aria-pressed=true]{background:#29434f;color:#e1f5f7}
+.neural-hero .motion-modes button[aria-pressed=true]:after{display:none}
+.neural-hero .motion-modes button:hover{background:#243944}
+.neural-hero .motion-modes button span{font-family:inherit;font-size:11px;color:#9fb3c0}
+.neural-hero .motion-pause{width:44px;height:44px;min-height:44px;margin-top:4px;background:#c2dce209;border-color:transparent;flex:none}
+.neural-hero .motion-pause:hover{background:#c2dce21a}
+.neural-instruments{padding-block:16px;gap:20px;border-bottom-color:#b3d1df12}
+.neural-pulse{min-height:44px;font-size:13px;font-weight:400;line-height:1.5;padding:10px 14px;border-radius:12px;border-color:transparent;background:#8fdae914;color:#b4e4eb;gap:8px}
+.neural-pulse:hover{background:#8fdae925;box-shadow:none}
+.neural-intensity{font-size:12px;color:#b0c0ca;gap:12px;grid-template-columns:auto minmax(75px,105px)}
+.neural-intensity input{min-height:36px}
+.neural-hero .motion-caption{padding:19px 2px 0;min-height:126px}
+.neural-hero .motion-caption h2{font-size:20px;font-weight:500;line-height:1.5;letter-spacing:-.015em;margin-bottom:9px}
+.neural-hero .motion-caption p{font-size:14px;line-height:1.85;color:#b3c2ce;max-width:52ch;margin:0 0 11px}
+.neural-hero .motion-caption .text-link{font-size:14px;font-weight:400;min-height:36px;color:#d8c9a6;line-height:1.7}
+.neural-hero .motion-hint{font-size:12px;line-height:1.7;color:#9bb0bf;margin-top:12px}
+.neural-fullscreen{font-size:12px;border-radius:12px;border-color:transparent;background:#15222cdd;padding:10px 14px;min-height:44px}
+.neural-fullscreen:hover{border-color:transparent;background:#263c4c}
+.neural-node-labels span{font-size:11px;padding:8px 12px;border-radius:9px;border-color:#9cc8dd24;background:#101d26df}
+.neural-hero .motion-experience:fullscreen .motion-stage{height:100%}
+.neural-hero .motion-experience:fullscreen .motion-panel{padding:16px 22px;max-width:700px}
+
+/* Shared reading surfaces and selections. */
+.course-card,.price-card,.task-card,.candidate-directions>a,.direction-membership,.task-draft,.detail-side,.form-shell,.evidence-box,.task-example{border-radius:var(--ui-panel-radius);border-color:var(--ui-edge)}
+.course-card-link{padding:30px;min-height:355px}
+.course-card h3{font-size:25px;line-height:1.4;font-weight:500;letter-spacing:-.015em;max-width:94%}
+.course-card p,.pathway-row p,.candidate-directions p,.pilot-pricing p,.pilot-pricing li,.task-card>p{font-size:16px;line-height:1.85;color:var(--ui-body)}
+.course-meta{font-size:12px;line-height:1.6;max-width:calc(100% - 40px)}
+.course-card-footer{font-size:13px;line-height:1.7;gap:12px}
+.pathway-row{padding-block:32px;gap:28px}.pathway-row h3{font-size:30px;line-height:1.4;letter-spacing:-.015em}.pathway-row:hover{border-radius:14px}
+.research-row h3{line-height:1.5;letter-spacing:-.015em}
+.status,.badge,.chip{border-radius:9px;line-height:1.6}
+.status,.badge{font-size:12px;padding:5px 10px;border-color:#d7c18b27;background:#d7c18b0a}
+.chip{font-size:14px;min-height:42px;padding:9px 15px;border-color:transparent;background:var(--ui-soft)}
+.pilot-pricing .price-card{padding:32px;border-color:var(--ui-edge);background:#121a20;gap:0}
+.pilot-pricing .price-card.featured{border-color:#d8bd8055;background:#202421}
+.pilot-pricing .price-card.featured>p{flex:1}
+.pilot-pricing h2{font-size:28px;line-height:1.4;font-weight:500;letter-spacing:-.02em}
+.pilot-pricing .price{font-size:52px;line-height:1.15;letter-spacing:-.025em;margin:24px 0}
+.pilot-pricing .price small{font-size:14px;line-height:1.6;margin-top:13px;color:#b4bdbd}
+.pilot-pricing .btn{min-height:48px;padding:13px 18px;line-height:1.6;text-align:center}
+.pilot-pricing ul{margin-block:20px}.pilot-pricing li{margin-bottom:11px}
+.pilot-pricing .eyebrow{font-size:12px;letter-spacing:.04em;margin-bottom:16px;color:#beaf90}
+.membership-config label{font-size:14px;margin-bottom:12px;color:#c8c5b7}
+.membership-toggle,.learning-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:5px;background:#becfdb08;border-radius:16px;border:0;align-items:stretch}
+.membership-toggle button,.learning-tabs button{min-height:46px;padding:11px 20px;font-size:15px;font-weight:400;line-height:1.6;border:0;border-radius:12px;background:transparent;color:#b8c4ce;transition:background-color .2s var(--ui-ease),color .2s}
+.membership-toggle button.active,.learning-tabs button[aria-pressed=true]{background:#d8c18d20;color:#f0e3c8}
+.membership-toggle button:hover,.learning-tabs button:hover{background:#c3d6e412}
+.direction-membership{padding:36px;gap:40px}.direction-membership h2{font-size:30px;line-height:1.4}.direction-membership .help{font-size:14px;line-height:1.9}
+.pending-price{font-size:24px;line-height:1.5;margin-block:16px 24px}
+.faq-list summary{font-size:18px;font-weight:400;line-height:1.7;padding-block:3px}.faq-list p{font-size:16px;line-height:1.9;max-width:74ch}
+.comparison-table{font-size:15px;line-height:1.8}.comparison-table th,.comparison-table td{padding:22px 18px}
+
+/* Inputs belong to the same system as their actions, with clear focus and labels. */
+.field input,.field select,.field textarea,.catalog-tools input,.catalog-tools select,.search-field,.membership-config select,.task-draft textarea,.learning-field input,.learning-field textarea,.learning-field select,.pg-editor textarea{border-radius:14px;border-color:#a4bec62b;background:#0b131bcc;color:#e0e8ed;padding:13px 16px;font-size:16px;line-height:1.65;min-height:48px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.search-field{display:flex;align-items:center;padding:0 16px;gap:10px}.search-field svg{position:static;transform:none;flex:none}.catalog-tools .search-field input{padding:13px 0;background:transparent;border:0;box-shadow:none;min-width:0}
+.curriculum-filters select{border-radius:14px;min-height:48px;font-size:15px;padding:12px 16px;border-color:var(--ui-edge);background:#0b131bcc}
+.curriculum-filters label{font-size:14px;line-height:1.7;gap:10px}.catalog-section>.help{font-size:14px;line-height:1.85;margin:24px 0 14px}
+.forum-sidebar .chip{border-radius:11px;min-height:44px;font-size:14px}
+.form-actions .btn{justify-content:center;text-align:center}.review-block button{font-size:14px;min-height:44px;padding:10px 12px;border-radius:10px}
+.field input:focus,.field select:focus,.field textarea:focus,.membership-config select:focus,.task-draft textarea:focus,.learning-field input:focus,.learning-field textarea:focus,.learning-field select:focus,.pg-editor textarea:focus{border-color:#86c5cf8c;background:#101d27;box-shadow:0 0 0 3px #86c5cf0d}
+.field label,.learning-field{font-size:15px;line-height:1.7;font-weight:400;color:#cbd6dd}
+.field input::placeholder,.field textarea::placeholder,.learning-field input::placeholder,.learning-field textarea::placeholder,.pg-editor textarea::placeholder{color:#90a0af;opacity:1}
+.field{margin-bottom:22px}.radio-option{border-radius:14px;padding:16px;line-height:1.7;border-color:var(--ui-edge)}
+.route-options{gap:12px}.steps li{font-size:13px;line-height:1.7}
+.notice,.learning-alert{border-radius:14px;border-color:var(--ui-edge);padding:18px 22px}
+.notice p,.learning-alert p{font-size:15px;line-height:1.85}
+.learning-panel,.learning-result,.learning-service,.learning-details{border-radius:20px;border-color:var(--ui-edge)}
+.learning-panel,.learning-result{padding:30px}
+.learning-panel h2,.learning-result h2{font-size:26px;line-height:1.4;letter-spacing:-.02em;margin-bottom:20px}
+.learning-panel p,.learning-service p{font-size:16px;line-height:1.85;color:var(--ui-body)}
+.learning-small,.learning-panel .learning-small,.learning-input-meta,.learning-details{font-size:14px;line-height:1.85;color:var(--ui-muted)}
+.learning-details .btn{font-size:14px;min-height:44px;padding:11px 16px;border-radius:12px}
+.learning-field{margin-top:22px;gap:10px}.learning-field textarea{line-height:1.9;resize:vertical}
+.learning-checkbox{font-size:14px;line-height:1.8;gap:12px}
+.learning-actions{gap:12px;margin-top:22px}.learning-output{font-size:16px;line-height:1.9}
+.learning-result-heading{gap:20px}.learning-ticket{border-radius:14px;padding:20px}
+.learning-badge{border-radius:8px;font-size:12px;line-height:1.6}
+
+/* Playground: retain the node graph, soften the controls and improve the reading rhythm. */
+.pg-heading h2{font-size:clamp(32px,3.2vw,46px);line-height:1.35;letter-spacing:-.02em;font-weight:500}
+.pg-heading>p{font-size:16px;line-height:1.85;max-width:350px}
+.pg-shell{border-radius:24px;border-color:#bed3e117;box-shadow:0 24px 70px #0003}
+.pg-toolbar{padding:20px 24px;gap:24px;background:#b8d6ef04;border-bottom-color:#bed3e112}
+.pg-scenarios{background:#030a124d;border-radius:15px;padding:4px;gap:4px;align-items:stretch}
+.pg-scenarios button{font-size:14px;line-height:1.6;min-height:44px;padding:10px 16px;border:0;border-radius:11px;font-weight:400;gap:7px;color:#aebed0}
+.pg-scenarios button[aria-pressed=true]{background:#26394b;color:#e2edf7;border-color:transparent}
+.pg-scenarios button:hover{background:#243345}.pg-scenarios button>span{font-family:inherit;font-size:11px;color:#a6b5c6}
+.pg-local-badge{font-size:12px;line-height:1.8;max-width:280px;color:#a5b7c8}
+.pg-node{border-radius:16px;border-color:#9fb7d133;box-shadow:0 9px 24px #0003;padding:12px;gap:8px}
+.pg-node>span:not(.pg-node-number){font-size:15px;line-height:1.5;font-weight:400}
+.pg-node .pg-node-number{font-family:inherit;font-size:11px;font-weight:400;color:#a8bbcf}
+.pg-node.is-selected{border-color:#8edce873;box-shadow:0 12px 24px #0003;background:linear-gradient(135deg,#23424f,#162635)}
+.pg-network-tag{font-family:inherit;font-size:12px;letter-spacing:.02em;color:#a1b5ca}
+.pg-inspector{padding:21px 28px;min-height:94px;gap:20px;background:#101b28;border-color:#bed3e112}
+.pg-inspector>span{font-size:14px;line-height:1.8;min-width:54px;white-space:normal}
+.pg-inspector p{font-size:15px;line-height:1.85;max-width:60ch;color:#b7c6d5}
+.pg-editor{padding:26px 28px 28px}.pg-editor>label{font-size:15px;margin-bottom:13px;font-weight:400;line-height:1.7}
+.pg-editor>label>span{font-family:inherit;font-size:12px;line-height:1.7;color:#9bafc1}
+.pg-editor textarea{min-height:112px;line-height:1.9;box-shadow:none}
+.pg-hint{font-size:13px;line-height:1.8;margin:10px 0 23px;color:#a0b2c4}
+.pg-depth{font-size:14px;gap:16px;line-height:1.7}.pg-depth output{font-size:12px;min-width:85px}
+.pg-depth input{min-height:40px}
+.pg-constraints{gap:9px;margin-top:18px}.pg-constraints button{font-size:13px;line-height:1.6;min-height:42px;padding:10px 13px;border-color:transparent;border-radius:11px;background:#bdd3eb09;color:#b2c4d5;gap:8px}
+.pg-constraints button[aria-pressed=true]{background:#9ec5ea19;border-color:transparent;color:#d4e5f2}
+.pg-constraints button:hover{background:#9ec5ea25}
+.pg-constraints button svg{width:15px;height:15px}
+.pg-result{padding:28px 30px;background:radial-gradient(ellipse at top right,#26204018,transparent 65%),#0b111b}
+.pg-result-head{padding-bottom:22px;gap:18px;border-bottom-color:#bed3e115}
+.pg-result-head h3{font-size:20px;line-height:1.5;font-weight:500;letter-spacing:-.015em}
+.pg-status{font-family:inherit;font-size:12px;letter-spacing:0;line-height:1.7;color:#9eafc1;max-width:40%}
+.pg-output,[dir=rtl] .pg-output{font-family:inherit;font-size:16px;line-height:1.95;max-height:500px;min-height:370px;padding-top:23px;color:#c0cfdd}
+.pg-result-actions{gap:10px;padding-top:22px}.pg-result-actions button{font-size:14px;font-weight:400;min-height:44px;padding:11px 17px;line-height:1.6;border-radius:12px;border-color:transparent;background:#b3cee810;color:#c7daea}
+.pg-result-actions button:hover{background:#b3cee821}.pg-result-actions>span{font-size:13px;line-height:1.7}
+.pg-local-note{font-size:13px;line-height:1.9;color:#a6b8c9;margin-top:18px;max-width:66ch}
+.pg-task-link{font-size:14px;line-height:1.7;padding-top:20px;margin-top:22px;border-color:#bed3e115;min-height:44px;color:#c5bbf0}
+.pg-bottom{padding:22px 28px;gap:20px;border-color:#bed3e112;background:#accce907}
+.pg-bottom-label{font-family:inherit;font-size:11px;letter-spacing:.015em;color:#9db0c5;white-space:normal;line-height:1.7}
+.pg-reset{font-size:14px;line-height:1.6;min-height:44px;padding:11px 15px;border-radius:12px;color:#b3c2d0}
+.pg-reset:hover{background:#b3cee810}
+.pg-run{font-size:15px;font-weight:500;line-height:1.6;min-height:48px;padding:13px 22px;border-radius:14px;border-color:transparent;box-shadow:none;gap:22px;background:#b7e4e8;color:#15313a}
+.pg-run:hover{background:#d0f0f2;box-shadow:none;transform:translateY(-1px)}
+.pg-run:active{transform:translateY(0) scale(.985)}
+.pg-run:disabled{transform:none;box-shadow:none}
+
+/* Natural script spacing and consistent menu geometry at the wider collapse point. */
+[lang=zh] main :is(h1,h2,h3),[dir=rtl] main :is(h1,h2,h3){letter-spacing:0}
+@media(min-width:951px) and (max-width:1200px){.mobile-nav.open{flex-direction:column;padding:8px 32px 20px;border-top:1px solid var(--line)}}
+
+@media(max-width:1200px){.desktop-nav{display:none}.menu-btn{display:grid}.mobile-nav.open{display:flex}.header-inner{gap:20px}.header-tools{margin-inline-start:auto}.neural-intensity{grid-template-columns:1fr;gap:1px}.neural-hero .motion-modes button{padding-inline:12px}.neural-hero .motion-panel{padding:17px 18px}.pg-toolbar{align-items:flex-start}.pg-local-badge{max-width:none}.pg-bottom-label{max-width:42%}}
+@media(max-width:800px){.page-head>p:not(.eyebrow),.learning-heading>p:last-child{font-size:16px}.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:clamp(40px,7vw,56px);line-height:1.3}.neural-hero .motion-copy .motion-intro{font-size:16px;line-height:1.9}.neural-hero .motion-copy .hero-actions .btn{font-size:15px;padding:13px 21px;min-height:50px}.neural-hero .motion-stage{height:440px}.neural-hero .motion-panel{padding:18px 22px}.neural-intensity{grid-template-columns:auto 105px;gap:12px}.neural-hero .motion-caption{min-height:0}.neural-hero .motion-caption h2{font-size:20px}.neural-hero .motion-caption p{font-size:15px}.pg-heading>p{font-size:16px;max-width:55ch}.pg-result,.pg-editor{padding:24px}.pg-inspector{padding:20px 24px}.pg-result-head h3{font-size:20px}.pg-bottom-label{display:none}.pg-bottom{padding:20px 24px}.learning-panel,.learning-result{padding:26px}.pathway-row{gap:18px}.pathway-row h3{font-size:27px}.pilot-pricing .price-card{padding:28px}}
+@media(max-width:540px){.wrap{width:calc(100% - 40px)}.header-inner{height:76px;gap:12px}.header-tools{gap:4px}.lang-control{padding-inline:6px}.lang-control select{font-size:13px;max-width:82px}.mobile-nav a{padding:14px 16px}.btn,.btn.small{font-size:15px;min-height:48px;padding:12px 19px}.header-tools .btn.small{display:none}.brand-wordmark{width:78px;height:24px}.brand-academy{font-size:11px;max-width:53px}.page-head h1,.learning-heading h1{font-size:36px;line-height:1.3}.page-head>p:not(.eyebrow),.learning-heading>p:last-child{margin-top:18px;line-height:1.85}.neural-hero .motion-copy h1,[lang=zh] .neural-hero .motion-copy h1{font-size:clamp(34px,8.8vw,43px);line-height:1.32;margin-bottom:24px}[lang=ru] .neural-hero .motion-copy h1{font-size:34px}[dir=rtl] .neural-hero .motion-copy h1{line-height:1.4}.neural-hero .motion-copy .motion-intro{font-size:16px;margin-bottom:26px}.neural-hero .motion-copy .hero-actions{gap:10px;align-items:stretch;flex-direction:row;flex-wrap:wrap}.neural-hero .motion-copy .hero-actions .btn{font-size:14px;min-height:48px;padding:12px 17px;gap:9px}.neural-lab-link{font-size:14px;line-height:1.7;gap:8px;margin-top:16px}.neural-hero .motion-stage{height:340px}.neural-hero .motion-panel{padding:15px 16px 18px;border-radius:20px}.neural-hero .motion-controls{gap:7px}.neural-hero .motion-modes{gap:2px;padding:3px;flex:1}.neural-hero .motion-modes button{font-size:13px;padding:9px 10px;gap:5px;min-height:44px;flex:1}.neural-hero .motion-modes button span{display:none}.neural-hero .motion-pause{margin-top:3px}.neural-instruments{gap:12px;padding-block:15px}.neural-pulse{font-size:13px;padding:10px 12px;min-height:44px}.neural-intensity{grid-template-columns:1fr;gap:0;font-size:12px;max-width:115px;min-width:82px}.neural-intensity input{min-height:30px}.neural-hero .motion-caption{padding-top:17px}.neural-hero .motion-caption h2{font-size:19px;line-height:1.55}.neural-hero .motion-caption p{font-size:14px;line-height:1.9}.neural-hero .motion-caption .text-link{font-size:14px}.neural-hero .motion-hint{font-size:12px;line-height:1.8}.neural-fullscreen{font-size:12px;padding:9px 12px}.neural-node-labels span{font-size:11px}.neural-hero .motion-experience:fullscreen{padding:16px;gap:4px}.neural-hero .motion-experience:fullscreen .motion-panel{padding:14px 16px}.language-strip{padding-block:22px;gap:14px}.language-options{gap:4px}.language-options button{font-size:13px;padding:9px 11px}.section-label{font-size:12px;line-height:1.7}.section-head h2,.public-banner h2{font-size:32px;line-height:1.35}.pathway-row{gap:12px;padding-block:26px}.pathway-row h3{font-size:25px}.pathway-row p{font-size:15px}.course-card-link{padding:26px}.course-card h3{font-size:24px;line-height:1.45}.course-card p{font-size:15px;line-height:1.9}.pilot-pricing .price-card{padding:27px 24px}.pilot-pricing h2{font-size:26px}.pilot-pricing p,.pilot-pricing li{font-size:15px}.direction-membership{padding:26px 22px;gap:24px}.direction-membership h2{font-size:27px}.membership-toggle button,.learning-tabs button{font-size:14px;padding:11px 14px;line-height:1.6;min-height:46px;flex:1}.learning-tabs{gap:4px}.learning-panel,.learning-result{padding:24px 20px}.learning-panel h2,.learning-result h2{font-size:24px}.learning-panel p,.learning-service p{font-size:15px}.learning-small,.learning-panel .learning-small,.learning-input-meta,.learning-details{font-size:14px}.learning-actions .btn{font-size:15px;min-height:48px}.learning-checkbox{font-size:14px}.notice,.learning-alert{padding:17px 19px}.notice p,.learning-alert p{font-size:14px}.form-shell{padding:26px 20px}.steps li{font-size:12px}.pg-heading h2{font-size:30px;line-height:1.4}.pg-heading>p{font-size:15px;line-height:1.85}.pg-shell{border-radius:20px}.pg-toolbar{padding:16px;gap:14px}.pg-scenarios{gap:3px;padding:3px}.pg-scenarios button{font-size:13px;padding:10px 12px;line-height:1.7;min-height:44px}.pg-scenarios button>span{display:none}.pg-local-badge{font-size:12px;line-height:1.8}.pg-network{height:320px}.pg-node{width:110px;min-height:86px;padding:10px;border-radius:14px;grid-template-columns:18px 1fr;gap:6px}.pg-node-0,.pg-node-3{left:calc(23% - 55px)}.pg-node-1,.pg-node-2{left:calc(77% - 55px)}.pg-node>span:not(.pg-node-number){font-size:13px;line-height:1.6}.pg-node .pg-node-number{font-size:10px}.pg-network-tag{font-size:11px;letter-spacing:0}.pg-inspector{padding:19px;gap:14px;min-height:0}.pg-inspector>span{font-size:13px;min-width:42px}.pg-inspector p{font-size:14px;line-height:1.85}.pg-editor,.pg-result{padding:23px 19px}.pg-editor>label{font-size:15px}.pg-editor textarea{font-size:16px;line-height:1.85;padding:13px 14px;min-height:120px}.pg-depth{font-size:13px;gap:10px;grid-template-columns:auto minmax(40px,1fr) auto}.pg-depth output{font-size:12px;min-width:60px;max-width:92px;line-height:1.7}.pg-constraints button{font-size:13px;padding:9px 11px;min-height:42px;line-height:1.7}.pg-result-head h3{font-size:20px}.pg-status{font-size:12px}.pg-output,[dir=rtl] .pg-output{font-size:15px;line-height:1.95;min-height:330px;max-height:470px}.pg-hint,.pg-local-note{font-size:13px;line-height:1.85}.pg-result-actions button{font-size:14px;min-height:44px}.pg-task-link{font-size:14px;line-height:1.8}.pg-bottom{padding:18px 19px}.pg-reset{font-size:14px;padding:10px}.pg-run{font-size:14px;min-height:48px;padding:12px 17px;gap:14px}.footer p{font-size:14px;line-height:1.8}}
+.language-options button,.chip,.pg-constraints button{min-height:44px}
+.footer-links button{min-height:44px;padding:10px 8px;border-radius:10px;font-size:13px;line-height:1.7}
+.footer-links button:hover{background:var(--ui-soft)}
+@media(prefers-reduced-motion:reduce){.btn,.neural-pulse,.pg-run,.membership-toggle button,.learning-tabs button,.language-options button{transition:none!important}.btn:hover,.btn:active,.pg-run:hover,.pg-run:active{transform:none}}
