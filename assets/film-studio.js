@@ -223,12 +223,82 @@
     return `<details class="task-source-inline film-rubric task-inline-rubric" id="editor-rubric"><summary>${esc(t.rubric)}</summary>${rubricRows(t)}</details>`;
   }
 
+  const revisionCopy = {
+    zh: {
+      title:'看一次修改示范', source:'学院为本练习编写的示例', labels:['原稿','教学点评','修订稿'],
+      lines:['第二镜：她等着面试，很紧张。','“紧张”写出了心情。关掉对白，观众能从她的手上看到什么？给她一个可拍到的动作，再选一个触发动作的声音。','4–7 秒，手部特写。门里传来叫号声，她的拇指把号码纸捏出一道折痕。'],
+      why:'叫号声有了画外来源，指间的折痕让观众自己看出紧张。挑你的一镜，把一句感受换成一个能看到或听到的细节。',
+      start:'试写我的第一镜', revise:'改我自己的一镜', compare:'查看我的修订前版本'
+    },
+    en: {
+      title:'See a worked revision', source:'Example written for this Academy exercise', labels:['First draft','Teaching note','Revised shot'],
+      lines:['Shot 2. She waits for her interview, feeling nervous.','What could we see in her hands if we muted the dialogue? Give her one visible action and choose a sound that prompts it.','4–7 s, close-up on her hands. A number is called behind the door. Her thumb presses a crease into her ticket.'],
+      why:'The call locates the sound offscreen. The crease lets viewers infer the feeling. Pick one of your shots and turn a feeling into something we can see or hear.',
+      start:'Write my first shot', revise:'Revise one of my shots', compare:'View my draft before revision'
+    },
+    fr: {
+      title:'Voir un exemple de révision', source:'Exemple rédigé pour cet exercice de l’Académie', labels:['Premier jet','Commentaire pédagogique','Plan révisé'],
+      lines:['Plan 2. Elle attend son entretien, nerveuse.','Si on coupait le dialogue, que verrait-on dans ses mains ? Choisissez un geste et un son qui le déclenche.','4–7 s, gros plan sur ses mains. Derrière la porte, on appelle un numéro. Son pouce marque un pli dans son ticket.'],
+      why:'L’appel situe le son hors champ. Le pli laisse deviner la nervosité. Dans un de vos plans, remplacez une émotion par un détail visible ou audible.',
+      start:'Écrire mon premier plan', revise:'Réviser un de mes plans', compare:'Voir mon texte avant la révision'
+    },
+    es: {
+      title:'Ver un ejemplo de revisión', source:'Ejemplo redactado para este ejercicio de la Academia', labels:['Primer borrador','Comentario docente','Plano revisado'],
+      lines:['Plano 2. Está nerviosa mientras espera la entrevista.','Si silenciamos el diálogo, ¿qué veríamos en sus manos? Elige un gesto visible y un sonido que lo provoque.','4–7 s, primer plano de sus manos. Detrás de la puerta llaman un número. Con el pulgar marca un pliegue en su tique.'],
+      why:'La llamada sitúa el sonido fuera de campo. El pliegue permite intuir sus nervios. Elige un plano tuyo y convierte una emoción en algo que podamos ver u oír.',
+      start:'Escribir mi primer plano', revise:'Revisar uno de mis planos', compare:'Ver mi borrador anterior a la revisión'
+    },
+    ru: {
+      title:'Посмотреть пример правки', source:'Пример подготовлен Академией для этого упражнения', labels:['Черновик','Комментарий к примеру','После правки'],
+      lines:['Кадр 2. Она ждёт собеседования и нервничает.','Если убрать диалог, что зритель увидит в её руках? Выберите одно видимое движение и звук, который его вызывает.','4–7 с. Крупно руки. За дверью называют номер. Большим пальцем она сминает уголок талона.'],
+      why:'Голос звучит из-за двери, а складка на талоне выдаёт волнение. Выберите один свой кадр и передайте чувство через видимую или слышимую деталь.',
+      start:'Написать свой первый кадр', revise:'Доработать свой кадр', compare:'Посмотреть текст до правки'
+    },
+    ar: {
+      title:'شاهد مثالاً على تنقيح لقطة', source:'مثال أعدّته الأكاديمية لهذا التمرين', labels:['المسودة الأولى','ملاحظة تعليمية','اللقطة بعد التنقيح'],
+      lines:['اللقطة الثانية. تنتظر دورها للمقابلة وهي متوترة.','لو كتمنا الحوار، ماذا سنرى في يديها؟ اختر حركة مرئية وصوتاً يدفعها إلى القيام بها.','من الثانية ٤ إلى ٧، لقطة مقرّبة ليديها. ينادي صوت من خلف الباب رقماً. تضغط بإبهامها على تذكرة دورها فتترك فيها ثنية.'],
+      why:'يحدّد النداء مصدر الصوت خارج الكادر، وتكشف الثنية عن توتّرها. اختر لقطة من عملك وعبّر عن شعور بتفصيل نراه أو نسمعه.',
+      start:'أكتب لقطتي الأولى', revise:'أنقّح لقطة من عملي', compare:'أعرض مسودتي قبل التنقيح'
+    }
+  };
+
+  function revisionExample(lang, open) {
+    const t=revisionCopy[lang]||revisionCopy.en;
+    const rows=t.labels.map((label,i)=>`<dt>${esc(label)}</dt><dd>${esc(t.lines[i])}</dd>`).join('');
+    return `<details id="task-revision-example" class="film-revision-example"${open?' open':''}>
+      <summary>${esc(t.title)}</summary><p class="help">${esc(t.source)}</p>
+      <dl>${rows}</dl><p>${esc(t.why)}</p>
+      <div class="film-revision-actions"><button type="button" class="btn secondary" data-action="task-revise-shot">${esc(t.start)}</button>
+      <button type="button" class="text-link" data-action="task-compare-original" hidden>${esc(t.compare)}</button>
+      <a class="text-link" href="${route}/revision">${esc(lessonTitle(lang,'revision'))}</a></div>
+    </details>`;
+  }
+
+  function updateRevisionExample(lang, data, complete, linked) {
+    const example=document.getElementById('task-revision-example');
+    const t=revisionCopy[lang]||revisionCopy.en;
+    example.hidden=!(complete||linked||data.before||example.open);
+    const edit=example.querySelector('[data-action="task-revise-shot"]');
+    const editLabel=data.draft.trim()?t.revise:t.start;
+    if(edit.textContent!==editLabel)edit.textContent=editLabel;
+    example.querySelector('[data-action="task-compare-original"]').hidden=!data.before;
+    const next=document.querySelector('[data-standalone-next]');
+    if(next){
+      const goToRevision=complete||linked||!!data.before;
+      const target=goToRevision?route+'/revision':route;
+      if(next.getAttribute('href')!==target){
+        next.setAttribute('href',target);
+        next.textContent=goToRevision?lessonTitle(lang,'revision'):edition(lang).overview;
+      }
+    }
+  }
+
   const returnToLesson = {zh:'返回本节', en:'Return to lesson', fr:'Revenir à la leçon', es:'Volver a la lección', ru:'Вернуться к уроку', ar:'العودة إلى الدرس'};
 
   function editorNavigation(lang, lesson) {
     const t = edition(lang);
     const index = lessonIds.indexOf(lesson);
-    const back = index < 0 ? `<a class="btn" href="${route}">${esc(t.overview)}</a>` :
+    const back = index < 0 ? `<a class="btn" data-standalone-next href="${route}">${esc(t.overview)}</a>` :
       `<a class="btn" data-editor-return href="${route}/${lesson}">${esc(returnToLesson[lang])} · ${esc(t.lessons[index][0])}</a>`;
     const next = index >= 0 && index + 1 < lessonIds.length ?
       `<a class="btn secondary" rel="next" href="${route}/${lessonIds[index + 1]}">${esc(t.next)} · ${esc(t.lessons[index + 1][0])}</a>` :
@@ -275,5 +345,5 @@
     }
   }
 
-  globalThis.TAI_FILM_STUDIO = Object.freeze({render, bind, lessons, lessonTitle, editorRubric, editorNavigation, lessonIds:Object.freeze(lessonIds)});
+  globalThis.TAI_FILM_STUDIO = Object.freeze({render, bind, lessons, lessonTitle, editorRubric, editorNavigation, revisionExample, updateRevisionExample, lessonIds:Object.freeze(lessonIds)});
 })();

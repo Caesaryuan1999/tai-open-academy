@@ -13,6 +13,7 @@
   const pending = new Map();
   const ui = {
     zh: {
+      reviewed:'已自检',
       desk:'我的学习', courseLink:'课程概览', courseType:'公开文字课',
       start:'开始第一课', resume:'回到上次课时', next:'下一步', make:'写三镜头分镜', review:'查看或修改作品',
       count:'自己标记完成的课时', drafts:'最近的练习草稿', empty:'这里会显示你在这台设备上保存的练习草稿。进入任一免费任务，开启草稿自动保存后就能从这里接着写。',
@@ -23,6 +24,7 @@
       mark:'标记本课完成', marked:'已标记本课完成', saved:'保存于', toDesk:'查看我的学习'
     },
     en: {
+      reviewed:'Self-reviewed',
       desk:'My learning', courseLink:'Course overview', courseType:'Open text lessons',
       start:'Start the first lesson', resume:'Resume your last lesson', next:'Next step', make:'Write a three-shot storyboard', review:'Review or revise your work',
       count:'Lessons you marked complete', drafts:'Recent practice drafts', empty:'Practice drafts you save on this device appear here. Open a free task and turn on draft autosave to pick it up here later.',
@@ -33,6 +35,7 @@
       mark:'Mark lesson complete', marked:'Lesson marked complete', saved:'Saved', toDesk:'Go to my learning'
     },
     fr: {
+      reviewed:'Critères autoévalués',
       desk:'Mon apprentissage', courseLink:'Aperçu du cours', courseType:'Leçons écrites en accès libre',
       start:'Commencer la première leçon', resume:'Reprendre la dernière leçon', next:'Prochaine étape', make:'Écrire un storyboard en trois plans', review:'Relire ou modifier le projet',
       count:'Leçons marquées comme terminées', drafts:'Brouillons récents', empty:'Les brouillons enregistrés sur cet appareil apparaissent ici. Ouvrez un exercice gratuit et activez la sauvegarde automatique pour le retrouver ici.',
@@ -43,6 +46,7 @@
       mark:'Marquer la leçon comme terminée', marked:'Leçon marquée comme terminée', saved:'Enregistré le', toDesk:'Mon apprentissage'
     },
     es: {
+      reviewed:'Criterios autoevaluados',
       desk:'Mi aprendizaje', courseLink:'Ver el curso', courseType:'Lecciones escritas de libre acceso',
       start:'Empezar la primera lección', resume:'Volver a la última lección', next:'Siguiente paso', make:'Escribir un guion gráfico de tres planos', review:'Revisar o editar tu trabajo',
       count:'Lecciones que has marcado como completadas', drafts:'Borradores recientes', empty:'Aquí aparecen los borradores guardados en este dispositivo. Abre un ejercicio gratuito y activa el guardado automático para retomarlo aquí.',
@@ -53,6 +57,7 @@
       mark:'Marcar la lección como completada', marked:'Lección marcada como completada', saved:'Guardado el', toDesk:'Ir a mi aprendizaje'
     },
     ru: {
+      reviewed:'Самопроверка',
       desk:'Моё обучение', courseLink:'Обзор курса', courseType:'Открытые текстовые уроки',
       start:'Начать первый урок', resume:'Вернуться к последнему уроку', next:'Следующий шаг', make:'Написать раскадровку из трёх кадров', review:'Посмотреть или доработать работу',
       count:'Уроки, которые вы отметили как пройденные', drafts:'Последние черновики', empty:'Здесь появятся черновики, сохранённые на этом устройстве. Откройте бесплатное задание и включите автосохранение, чтобы позже вернуться к нему здесь.',
@@ -63,6 +68,7 @@
       mark:'Отметить урок как пройденный', marked:'Урок отмечен как пройденный', saved:'Сохранено', toDesk:'Моё обучение'
     },
     ar: {
+      reviewed:'معايير راجعتها بنفسي',
       desk:'تعلّمي', courseLink:'نظرة عامة على المقرر', courseType:'دروس نصية مفتوحة',
       start:'ابدأ الدرس الأول', resume:'العودة إلى آخر درس', next:'الخطوة التالية', make:'اكتب لوحة من ثلاث لقطات', review:'راجع عملك أو عدّله',
       count:'الدروس التي حدّدتها كمكتملة', drafts:'مسودات التمارين الأخيرة', empty:'ستظهر هنا مسودات التمارين التي تحفظها على هذا الجهاز. افتح تمريناً مجانياً وفعّل الحفظ التلقائي للمتابعة من هنا لاحقاً.',
@@ -194,9 +200,10 @@
       <p class="sd-note" data-study-notice role="status">${esc(notice)}</p>`;
   }
 
-  function editorSettings(lang) {
+  function editorSettings(lang, expanded=false) {
     read();
-    return `<div class="sd-editor-setting" data-study-lang="${esc(lang)}"><div data-study-part="settings">${settings(lang)}</div></div>`;
+    return `<details class="task-progress-settings" data-study-lang="${esc(lang)}"${expanded||readFailed||actionFailed?' open':''}>
+      <summary>${esc(copy(lang).setting)}</summary><div class="sd-editor-setting" data-study-part="settings">${settings(lang)}</div></details>`;
   }
 
   function draftSetting(lang) {
@@ -248,14 +255,16 @@
     const drafts = root.TAI_TASK_DRAFTS.list(true);
     if (!drafts.length) return `<p>${esc(t.empty)}</p><a class="sd-link" href="#/courses?view=practice">${esc(t.practice)}</a>`;
     const tasks = root.TAI_CURRICULUM.locales[lang].firstSampleTasks;
-    return `<ul>${drafts.map(({id,updatedAt,recoveryOnly}) => {
+    return `<ul>${drafts.map(({id,updatedAt,recoveryOnly,checks}) => {
       const date = new Date(updatedAt);
       let stamp = '';
       if (Number.isFinite(date.getTime())) {
         const time = new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
         stamp = `<time datetime="${date.toISOString()}">${esc(t.saved)} ${esc(time)}</time>`;
       }
-      return `<li><a href="#/task/${id}?resume=1">${esc(tasks[id].title)}${recoveryOnly ? ' · ' + esc(root.TAI_TASK_RECOVERY.copy(lang)[6]) : ''}</a>${stamp}</li>`;
+      const total=tasks[id].checks.length;
+      const review=recoveryOnly?'':`<div>${esc(t.reviewed)} · <bdi>${checks.filter(i=>i<total).length} / ${total}</bdi></div>`;
+      return `<li><a href="#/task/${id}?resume=1">${esc(tasks[id].title)}${recoveryOnly ? ' · ' + esc(root.TAI_TASK_RECOVERY.copy(lang)[6]) : ''}</a>${review}${stamp}</li>`;
     }).join('')}</ul>`;
   }
 
@@ -283,6 +292,8 @@
       const index = focused ? [...node.querySelectorAll(focusables)].indexOf(previous) : -1;
       const href = focused && previous.tagName === 'A' ? previous.getAttribute('href') : null;
       node.innerHTML = views[node.dataset.studyPart](context.studyLang,context.studyLesson);
+      const panel=node.closest('.task-progress-settings');
+      if(panel&&(readFailed||actionFailed))panel.open=true;
       if (index >= 0) {
         const elements = [...node.querySelectorAll(focusables)];
         const target = href ? elements.find(el=>el.getAttribute('href') === href) : elements[index];

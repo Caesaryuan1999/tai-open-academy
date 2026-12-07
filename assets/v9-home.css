@@ -94,6 +94,8 @@
 .vh-resume a svg{width:1rem;height:1rem}
 .vh-resume a:focus-visible,.vh-copy a:focus-visible{outline:2px solid #ffe266;outline-offset:3px}
 .v8-home .vh-copy .vh-text-link{min-height:44px}
+.vh-copy .vh-guided[hidden]{display:none!important}
+.vh-resume a{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){
   .vh-copy .vh-actions{row-gap:0}
   .vh-task-example,.vh-outcome-line{margin-block-start:.85rem}

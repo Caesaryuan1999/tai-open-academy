@@ -247,6 +247,26 @@
 }
 [dir=rtl] .v8-academics .page-head h1 {letter-spacing:0}
 [dir=rtl] .v8-example-template {box-shadow:none}
+.v8-catalog-toolbar {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr)}
+.v8-catalog-toolbar.has-saved {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr) auto}
+.v8-catalog-toolbar label {min-width:0}
+.v8-catalog-toolbar select {text-overflow:ellipsis}
+.v8-filter-details .curriculum-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+.catalog-outline-fallback {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.catalog-outline-fallback + .text-link {display:flex;min-height:44px;margin:4px auto 0;border:0;background:transparent;text-decoration:underline}
+@media(max-width:1000px) {
+ .v8-catalog-toolbar,.v8-catalog-toolbar.has-saved {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v8-catalog-toolbar .search-field,.v8-catalog-toolbar>.btn {grid-column:1/-1}
+}
+@media(max-width:600px) {
+ .v8-catalog .wrap.page-head {padding-block:24px 12px}
+ .v8-catalog .catalog-views {margin-block-end:12px}
+ .v8-catalog .v8-filter-details {margin-block:4px;padding-block-end:4px}
+ .v8-catalog .result-count {margin-block:10px}
+ .v8-catalog .v8-card-visual {display:none}
+ .v8-catalog-toolbar>.btn,.v8-filter-details summary {min-height:44px}
+ .v8-filter-details .curriculum-filters {grid-template-columns:1fr}
+}
 @media(prefers-reduced-motion:reduce) {
   .v8-course-card,.v8-card-visual i,.v8-course-card .course-card-footer svg {transition:none}
   .v8-course-card:hover {transform:none}

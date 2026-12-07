@@ -32,6 +32,17 @@
   ar:['تدرّب الآن','جميع خطط المقررات','اختر طريقة التصفح','تتوفّر أربعة تمارين كتابية مجانية يمكنك البدء بها الآن. يعرض الفهرس الكامل المقررات المخطط لها ونتائجها المتوقعة.','يتوفّر تمرين مجاني','خطة المقرر فقط','نتيجة التمرين','النتيجة المتوقعة','ابدأ التمرين المجاني','اعرض خطة المقرر']
  };
  const catalogKeys=['practiceView','allView','browseMode','catalogIntro','practiceStatus','outlineStatus','practiceOutcome','plannedOutcome','startPractice','viewOutline'];
+ const catalogFilterCopy={
+  zh:['全部方向','全部年龄','目前没有符合筛选条件的免费练习','符合条件的课程大纲','查看相关课程大纲'],
+  en:['All subjects','All ages','No free exercises match these filters','Matching course outlines','View matching course outlines'],
+  fr:['Tous les domaines','Tous les âges','Aucun exercice gratuit ne correspond à ces filtres','Plans de cours correspondants','Voir les plans de cours correspondants'],
+  ru:['Все направления','Все возрасты','По этим фильтрам нет бесплатных заданий','Подходящие программы курсов','Посмотреть подходящие программы'],
+  es:['Todas las áreas','Todas las edades','Ningún ejercicio gratuito coincide con estos filtros','Programas de curso que coinciden','Ver los programas correspondientes'],
+  ar:['جميع المجالات','جميع الأعمار','لا توجد تمارين مجانية تطابق هذه المعايير','خطط المقررات المطابقة','عرض خطط المقررات المطابقة']
+ };
+ for(const [lang,[allDirections,allAges,noPractice,matchingOutlines,viewMatches]] of Object.entries(catalogFilterCopy)){
+  Object.assign(labels[lang],{allDirections,allAges,noPractice,matchingOutlines,viewMatches});
+ }
  const filmCatalogCopy={
   zh:{startLevel:'零基础',studio:'上四节免费分镜课',exercise:'只做三镜头练习',outline:'查看完整课程规划',openLabel:'免费分镜课与练习',forBeginners:'四节公开课从零开始。用纸笔或手机，就能完成一份三镜头分镜。',planTitle:'完整课程规划（筹备中）',planLevel:'完整课程程度',planHours:'完整课程预计投入',planPrerequisite:'完整课程的先修要求',note:'目录收录 24 项课程规划。其中四项提供免费练习，影视叙事与分镜另有四节公开课。'},
   en:{startLevel:'Beginner',studio:'Take the four free storyboard lessons',exercise:'Just do the three-shot exercise',outline:'View the full course plan',openLabel:'Free storyboard lessons and exercise',forBeginners:'Start from scratch in four open lessons. Use a phone or pen and paper to make a three-shot storyboard.',planTitle:'Full course in development',planLevel:'Full course level',planHours:'Estimated time for the full course',planPrerequisite:'Prerequisites for the full course',note:'The catalog contains 24 course plans. Four include free exercises. Film Narrative and Storyboarding also offers four open lessons.'},
@@ -60,6 +71,11 @@
  ar:{c01:['الهدف والجمهور','السياق والقيود','صيغة المخرج','المصادر للتحقق وتعديل واحد'],c13:['اللقطة 1 · الاكتشاف · 00:00–00:04','اللقطة 2 · الدليل · 00:04–00:08','اللقطة 3 · الإعادة · 00:08–00:12','لكل لقطة: التأطير والحركة والصوت والانتقال','مصادر المواد والتصاريح'],c17:['المصادر المعتمدة وقاعدة التحويل إلى إنسان','سؤال عادي ← الإجابة المتوقعة','معلومات ناقصة ← الاستجابة','معلومات داخلية ← حدود الوصول','خارج النطاق ← الاستجابة','طلب مساعدة بشرية ← التحويل'],c21:['معلومات يمكن مشاركتها','معلومات يجب حفظها خاصة','كيفية التحقق من إجابة الذكاء الاصطناعي','شخص بالغ موثوق أطلب مساعدته']}
  };
  function template(lang,id){const L=labels[lang]||labels.en;const fields=templateFields[lang]||templateFields.en;return (fields[id]||fields.c01).map((title,i)=>String(i+1).padStart(2,'0')+' / '+title+'\n________________________\n').join('\n')+'\n'+L.yourResult+'\n________________________';}
+ function editorTemplate(lang,id){
+  if(id!=='c13')return template(lang,id);
+  const fields=(templateFields[lang]||templateFields.en).c13;
+  return fields.slice(0,3).map(shot=>shot+'  ____').join('\n');
+ }
  function create(ctx){
   const {escape:e,icon,state,courses,curriculum,cm,t,v,actionLink}=ctx;
   const l=()=>labels[ctx.lang()]||labels.en;const s=k=>e(l()[k]);
@@ -95,5 +111,5 @@
   function framework(){const k=curriculum();const ids={core:'c01',film:'c13',fde:'c17',everyday:'c21'};const c=courses().find(c=>c.id===ids[goal]);return `<main id="main" class="v8-academics" tabindex="-1"><div class="wrap page-head"><p class="eyebrow">TAI / LEARNING PATHWAYS</p><h1>${e(k.frameworkTitle)}</h1><p>${e(k.frameworkBody)}</p></div><section class="wrap section"><div class="v8-pathfinder"><div><h2>${s('chooseGoal')}</h2><p>${s('goalBody')}</p><div class="filter-chips">${Object.entries(k.pathNames).map(([id,title])=>`<button class="chip ${goal===id?'active':''}" data-action="v8-goal" data-goal="${id}" aria-pressed="${goal===id}">${e(title)}</button>`).join('')}</div></div><div class="v8-path-result" aria-live="polite">${badge(c)}<h3>${e(c.title)}</h3><p>${e(c.outcome)}</p>${actionLink(v('task'),'#/task/'+c.id)}<p class="help">${e(k.firstSampleTasks[c.id].next)}</p></div></div><details class="v8-framework-expand"><summary>${s('ageSupport')}</summary><p>${e(k.audienceNote)}</p><div class="age-pathways">${k.agePathways.map(p=>`<article><span class="section-index">${e(p.age)}</span><div><h3>${e(p.title)}</h3><p>${e(p.body)}</p></div></article>`).join('')}</div></details><details class="v8-framework-expand"><summary>${e(v('directions'))}</summary><p>${e(k.productionNote)}</p><div class="candidate-directions">${TAI_CURRICULUM.candidateDirections.map(({id},i)=>`<a href="#/courses?direction=${e(id)}"><span class="section-index">${String(i+1).padStart(2,'0')}</span><h3>${e(k.directionNames[id])}</h3><p>${e(k.directionSummaries[id])}</p><span class="badge">${['film','fde'].includes(id)?s('available'):e(v('candidate'))}</span></a>`).join('')}</div></details><details class="v8-framework-expand"><summary>${s('directory')} · 24</summary><div class="framework-courses">${courses().map(c=>`<a href="#/courses/${c.id}"><span class="section-index">${c.id.toUpperCase()}</span><div><h3>${e(c.title)}</h3><p>${e(c.outcome)}</p></div>${badge(c)}${icon('arrow')}</a>`).join('')}</div></details></section></main>`;}
   return {label:k=>l()[k],filmCatalog,courseCard,prerequisite,artefact,coursePurchase,comparison,membershipScope,pilotScope,framework,setGoal(id){if(['core','film','fde','everyday'].includes(id))goal=id;},badge};
  }
- return {create,labels,hasPilot,quizState,snapshotTask,template,comparisonColumns};
+ return {create,labels,hasPilot,quizState,snapshotTask,template,editorTemplate,comparisonColumns};
 });

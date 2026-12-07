@@ -50,7 +50,7 @@
   if(studio)return {page:'studio',id:'c13',lesson:studio[1]||''};
   if(clean==='/lesson/c01')return{page:'lesson',id:'c01'};
   if(clean==='/ai'){const course=new URLSearchParams(query).get('course');return{page:'ai',...(validCourse(course)?{course}:{})};}
-  if(['/public','/membership','/framework','/status','/ai','/ai-demo'].includes(clean))return{page:clean.slice(1)};
+  if(['/public','/membership','/framework','/status','/ai','/ai-demo','/privacy'].includes(clean))return{page:clean.slice(1)};
   const task=clean.match(/^\/task\/(c01|c21|c13|c17)$/);
   if(task){
    const params=new URLSearchParams(query), source=params.get('source');
@@ -60,6 +60,7 @@
    if(task[1]==='c13'&&['intent','beats','shots','revision'].includes(lesson))route.lesson=lesson;
    if(valid)route.source=source;
    else if(params.get('settings')==='drafts')route.draftSettings=true;
+   else if(task[1]==='c13'&&params.get('example')==='revision')route.revisionExample=true;
    else if(params.get('resume')==='1')route.resume=true;
    return route;
   }

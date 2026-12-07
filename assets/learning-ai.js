@@ -162,7 +162,7 @@
       const copy=t();
       if(root.TAI_SHARE_DEMO){
         const access=root.TAI_OFFERS.publicAccess[language()];
-        return `<div class="learning-page" data-public-ai lang="${language()}" dir="${language()==='ar'?'rtl':'ltr'}"><header class="page-head learning-heading"><h1>${e(access.examples)}</h1><p>${e(access.examplesResult)}</p></header>${previewPanel()}<p class="notice">${e(access.future)}</p><a class="text-link" href="#/status">${e(access.status)}</a></div>`;
+        return `<div class="learning-page" data-public-ai lang="${language()}" dir="${language()==='ar'?'rtl':'ltr'}"><header class="page-head learning-heading"><h1>${e(access.examples)}</h1><p>${e(access.examplesResult)}</p></header>${previewPanel()}<p class="notice">${e(access.future)}</p><div class="learning-actions"><a class="text-link" href="#/privacy">${e(root.TAI_UI[language()].privacy)}</a><a class="text-link" href="#/status">${e(access.status)}</a></div></div>`;
       }
       const header=`<header class="page-head learning-heading"><p class="eyebrow">${e(copy.eyebrow)}</p><h1>${e(copy.title)}</h1><p>${e(copy.intro)}</p>${!user()&&state.backend==='ready'?`<div class="learning-account-jump">${button(copy.signIn,'focus-account')}</div>`:''}</header>`;
       let content;

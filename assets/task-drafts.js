@@ -139,7 +139,11 @@
       for (const id of ids) {
         try {
           const {updatedAt,data,previous} = decode(root.localStorage.getItem(prefix + id));
-          if (hasData(data)) records.push({id,updatedAt});
+          if (hasData(data)) {
+            const item = {id,updatedAt};
+            if (includeRecovery) item.checks = data.draft.trim() ? data.checks : [];
+            records.push(item);
+          }
           else if (includeRecovery && previous && hasData(previous)) records.push({id,updatedAt,recoveryOnly:true});
         } catch { /* A damaged entry cannot hide other tasks. */ }
       }

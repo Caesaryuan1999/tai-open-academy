@@ -29,3 +29,11 @@
 .task-source-inline summary{color:var(--accent,#012ea7);font-weight:600;cursor:pointer;min-height:44px;line-height:1.5;padding-block:.65rem}
 .task-source-inline p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
 .task-source-inline .text-link{min-height:44px}
+.task-starter {margin-block:.5rem .65rem;scroll-margin-block-start:6rem}
+.task-starter p {margin:0;line-height:1.65;color:var(--ink)}
+.task-starter .text-link,.task-progress-settings summary {min-height:44px;cursor:pointer;color:var(--accent,#012ea7);font-weight:600}
+.task-starter .text-link {border:0;background:transparent;padding:.5rem 0;text-align:start}
+.task-progress-settings {border-block-start:1px solid var(--line,#d8e3f2);margin-block-start:.65rem}
+.task-progress-settings summary {padding-block:.7rem}
+.task-progress-settings .sd-editor-setting {border:0;margin:0;padding:0}
+.task-draft [data-action="task-undo"][hidden] {display:none!important}

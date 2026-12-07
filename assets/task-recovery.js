@@ -14,7 +14,7 @@
     const previous = store.previous(id);
     if (action === 'task-undo') return previous ? {next:previous, displaced:current} : null;
     const reset = action === 'task-reset';
-    const next = reset ? store.empty() : {...current, draft:root.TAI_V8_ACADEMICS.template(lang,id), checks:[]};
+    const next = reset ? store.empty() : {...current, draft:root.TAI_V8_ACADEMICS.editorTemplate(lang,id), checks:[]};
     if (reset && !store.hasData(current)) return null;
     if (!reset && current.draft === next.draft && !current.checks.length) return null;
     if (reset || current.draft || current.checks.length) {

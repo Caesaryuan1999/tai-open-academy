@@ -31,6 +31,8 @@
  for(const [lang,values] of Object.entries(detailRows))Object.assign(labels[lang],Object.fromEntries(detailKeys.map((key,i)=>[key,values[i]])));
  const publicAccess = {
   zh: {
+   draftSettings: "管理本机练习草稿",
+   reviewExample: "看教学示范：分镜原稿、批注与修订稿",
    status: "公开站服务",
    now: "当前可用",
    planned: "规划中的服务",
@@ -56,6 +58,8 @@
    goal: "选择学习方向与年龄段，或直接使用一个示例。"
   },
   en: {
+   draftSettings: "Manage drafts on this device",
+   reviewExample: "See a teaching example: storyboard draft, notes and revision",
    status: "Public site services",
    now: "Available now",
    planned: "Planned services",
@@ -81,6 +85,8 @@
    goal: "Choose a goal and age range, or start with an example."
   },
   fr: {
+   draftSettings: "Gérer les brouillons sur cet appareil",
+   reviewExample: "Voir un exemple pédagogique : storyboard, annotations et révision",
    status: "Services du site public",
    now: "Disponibles maintenant",
    planned: "Services prévus",
@@ -106,6 +112,8 @@
    goal: "Choisissez un objectif et une tranche d’âge ou essayez un exemple."
   },
   es: {
+   draftSettings: "Gestionar los borradores de este dispositivo",
+   reviewExample: "Ver un ejemplo didáctico: guion gráfico, comentarios y revisión",
    status: "Servicios del sitio público",
    now: "Disponibles ahora",
    planned: "Servicios previstos",
@@ -131,6 +139,8 @@
    goal: "Elige un objetivo y un grupo de edad o prueba un ejemplo."
   },
   ru: {
+   draftSettings: "Управлять черновиками на устройстве",
+   reviewExample: "Учебный пример: раскадровка, комментарии и доработка",
    status: "Сервисы открытого сайта",
    now: "Доступно сейчас",
    planned: "В планах",
@@ -156,6 +166,8 @@
    goal: "Выберите цель и возрастную группу или откройте пример."
   },
   ar: {
+   draftSettings: "إدارة مسودات التمارين على هذا الجهاز",
+   reviewExample: "اطّلع على مثال تعليمي: مسودة لوحة القصة والتعليقات والنسخة المنقحة",
    status: "خدمات الموقع العام",
    now: "متاح الآن",
    planned: "خدمات مخطط لها",
