@@ -1,0 +1,15 @@
+.film-cut { margin-block: 2rem; }
+.film-cut > p { color: #43586c; margin-block: .45rem .9rem; }
+.film-cut video { display: block; width: 100%; max-width: 52rem; height: auto; aspect-ratio: 16 / 9; background: #253839; border-radius: 10px; }
+.film-cut details { max-width: 52rem; border-block-end: 1px solid #d3dce3; }
+.film-cut summary { cursor: pointer; color: #214e73; font-weight: 650; padding-block: .9rem; }
+.film-cut ol { list-style: none; padding: 0; margin: 0 0 1rem; }
+.film-cut li { display: flex; gap: .75rem; align-items: baseline; margin-block: .65rem; }
+.film-cut li b { flex: none; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.studio-inline { display: inline-flex; align-items: center; gap: .35em; color: #235b83; min-height: 44px; margin-inline-start: 1rem; }
+.studio-inline svg { width: 1em; }
+@media (max-width: 460px) {
+  .film-cut li { display: block; }
+  .film-cut li b { display: block; }
+  .studio-inline { margin-inline-start: .6rem; }
+}

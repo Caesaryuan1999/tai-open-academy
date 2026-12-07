@@ -45,6 +45,9 @@
   const [path,query='']=String(hash||'#/').replace(/^#/,'').split('?');
   const clean=path.replace(/\/$/,'')||'/';
   if(clean==='/')return{page:'home'};
+  if(clean==='/study')return {page:'study'};
+  const studio=clean.match(/^\/studio\/c13(?:\/(intent|beats|shots|revision))?$/);
+  if(studio)return {page:'studio',id:'c13',lesson:studio[1]||''};
   if(clean==='/lesson/c01')return{page:'lesson',id:'c01'};
   if(clean==='/ai'){const course=new URLSearchParams(query).get('course');return{page:'ai',...(validCourse(course)?{course}:{})};}
   if(['/public','/membership','/framework','/status','/ai','/ai-demo'].includes(clean))return{page:clean.slice(1)};
