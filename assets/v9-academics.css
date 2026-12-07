@@ -57,6 +57,11 @@
 .v8-course-card .catalog-outcome-label {display:block;font-size:.82em;color:#304864;font-weight:650}
 .v8-course-card .catalog-secondary-link {display:inline-flex;align-items:center;align-self:flex-start;gap:8px;min-height:44px;margin-block:0 8px;color:#0737a9;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
 .catalog-secondary-link svg {width:16px;height:16px}
+.v8-course-card .catalog-studio-link {display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:44px;margin-block:0 6px;padding:9px 12px;border-radius:8px;background:#edf3ff;color:#0737a9;font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.catalog-studio-link svg {width:16px;height:16px;flex:none}
+.catalog-studio-link:focus-visible {outline:3px solid #315bd2;outline-offset:2px}
+.catalog-open-entry .catalog-actions {display:flex;flex-wrap:wrap;gap:10px;margin-block-start:16px}
+.catalog-open-entry .catalog-actions a {max-width:100%;white-space:normal}
 @media (max-width:600px) {
  .catalog-views {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .catalog-views button {line-height:1.4;padding:9px 8px;overflow-wrap:anywhere}

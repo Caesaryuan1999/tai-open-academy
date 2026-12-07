@@ -56,7 +56,10 @@
    const params=new URLSearchParams(query), source=params.get('source');
    const valid=['scope','outcome','step-1','step-2','step-3','criteria'].some(section=>source===task[1]+'-'+section);
    const route={page:'task',id:task[1]};
+   const lesson=params.get('lesson');
+   if(task[1]==='c13'&&['intent','beats','shots','revision'].includes(lesson))route.lesson=lesson;
    if(valid)route.source=source;
+   else if(params.get('settings')==='drafts')route.draftSettings=true;
    else if(params.get('resume')==='1')route.resume=true;
    return route;
   }

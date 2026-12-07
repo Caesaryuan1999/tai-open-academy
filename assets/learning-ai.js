@@ -160,6 +160,10 @@
     function render(){
       if(state.uiLang!==language()){clearPrivate();state.uiLang=language();state.answerLanguage=language()==='zh'?'zh':'en';}
       const copy=t();
+      if(root.TAI_SHARE_DEMO){
+        const access=root.TAI_OFFERS.publicAccess[language()];
+        return `<div class="learning-page" data-public-ai lang="${language()}" dir="${language()==='ar'?'rtl':'ltr'}"><header class="page-head learning-heading"><h1>${e(access.examples)}</h1><p>${e(access.examplesResult)}</p></header>${previewPanel()}<p class="notice">${e(access.future)}</p><a class="text-link" href="#/status">${e(access.status)}</a></div>`;
+      }
       const header=`<header class="page-head learning-heading"><p class="eyebrow">${e(copy.eyebrow)}</p><h1>${e(copy.title)}</h1><p>${e(copy.intro)}</p>${!user()&&state.backend==='ready'?`<div class="learning-account-jump">${button(copy.signIn,'focus-account')}</div>`:''}</header>`;
       let content;
       if(state.backend==='required')content=`<div class="learning-guest-grid">${previewPanel()}<section class="learning-panel" data-learning-state="backend-required"><h2>${e(copy.backendRequired)}</h2><p>${e(copy.backendBody)}</p><div class="learning-actions">${button(copy.refresh,'refresh','',false)}</div>${accountHelp()}</section></div>`;

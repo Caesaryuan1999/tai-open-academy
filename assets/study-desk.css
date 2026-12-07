@@ -107,6 +107,9 @@
   margin-block-start: 1.25rem;
 }
 .sd-device h2 {font-size: 1.22rem; margin-block-end: .25rem}
+.sd-saving-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem;margin-block-start:.65rem}
+.sd-saving-grid [data-study-part="draftSetting"] {padding-block-start:.65rem}
+.sd-editor-setting {border-block-start:1px solid var(--line);padding-block-start:.55rem;margin-block-start:.55rem}
 .sd-choice {
   display: inline-flex;
   align-items: center;

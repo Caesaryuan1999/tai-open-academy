@@ -207,13 +207,33 @@
     </div>`;
   }
 
-  function rubric(t) {
-    return `<section class="film-rubric" aria-labelledby="film-rubric-heading"><h2 id="film-rubric-heading">${esc(t.rubric)}</h2>
-      ${t.rows.map(([criterion, first, second, third, example], i) =>
+  function rubricRows(t) {
+    return t.rows.map(([criterion, first, second, third, example], i) =>
         `<details${i === 0 ? ' open' : ''}><summary>${esc(criterion)}</summary>
         <dl>${[first, second, third].map((line, j) => `<dt>${esc(t.levels[j])}</dt><dd>${esc(line)}</dd>`).join('')}</dl>
-        <p><strong>${esc(t.example)}</strong> · ${esc(example)}</p></details>`).join('')}
-    </section>`;
+        <p><strong>${esc(t.example)}</strong> · ${esc(example)}</p></details>`).join('');
+  }
+
+  function rubric(t) {
+    return `<section class="film-rubric" aria-labelledby="film-rubric-heading"><h2 id="film-rubric-heading">${esc(t.rubric)}</h2>${rubricRows(t)}</section>`;
+  }
+
+  function editorRubric(lang) {
+    const t = edition(lang);
+    return `<details class="task-source-inline film-rubric task-inline-rubric" id="editor-rubric"><summary>${esc(t.rubric)}</summary>${rubricRows(t)}</details>`;
+  }
+
+  const returnToLesson = {zh:'返回本节', en:'Return to lesson', fr:'Revenir à la leçon', es:'Volver a la lección', ru:'Вернуться к уроку', ar:'العودة إلى الدرس'};
+
+  function editorNavigation(lang, lesson) {
+    const t = edition(lang);
+    const index = lessonIds.indexOf(lesson);
+    const back = index < 0 ? `<a class="btn" href="${route}">${esc(t.overview)}</a>` :
+      `<a class="btn" data-editor-return href="${route}/${lesson}">${esc(returnToLesson[lang])} · ${esc(t.lessons[index][0])}</a>`;
+    const next = index >= 0 && index + 1 < lessonIds.length ?
+      `<a class="btn secondary" rel="next" href="${route}/${lessonIds[index + 1]}">${esc(t.next)} · ${esc(t.lessons[index + 1][0])}</a>` :
+      `<a class="btn secondary" href="#/study">${esc(t.desk)}</a>`;
+    return `<nav class="v8-task-next" aria-label="${esc(t.outline)}">${back}${next}</nav>`;
   }
 
   function lessonPage(lang, id, index) {
@@ -231,7 +251,7 @@
       ${id === 'revision' ? rubric(t) : ''}
       <section class="film-exercise"><h2>${esc(t.exercise)}</h2><p>${esc(task)}</p>
         <p class="film-check"><strong>${esc(t.check)}</strong> · ${esc(check)}</p>
-        <a class="btn secondary film-editor" href="#/task/c13?resume=1">${esc(t.editor)}</a></section>
+        <a class="btn secondary film-editor" href="#/task/c13?resume=1&amp;lesson=${id}">${esc(t.editor)}</a></section>
       ${globalThis.TAI_STUDY_DESK?.lessonControls(lang, id) || ''}
       <nav class="film-paging" aria-label="${esc(t.outline)}">${next}${prev}</nav>
       ${packBlock(lang)}
@@ -255,5 +275,5 @@
     }
   }
 
-  globalThis.TAI_FILM_STUDIO = Object.freeze({render, bind, lessons, lessonTitle, lessonIds:Object.freeze(lessonIds)});
+  globalThis.TAI_FILM_STUDIO = Object.freeze({render, bind, lessons, lessonTitle, editorRubric, editorNavigation, lessonIds:Object.freeze(lessonIds)});
 })();

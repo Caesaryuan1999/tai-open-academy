@@ -8,3 +8,10 @@
 img{height:auto}.btn{border-radius:var(--radius)}.hero-art img{width:100%;max-width:100%;height:auto}.course-card-footer>svg{width:22px;height:22px;flex:none}.about-note{margin-top:24px;line-height:1.9}.catalog-notice{margin-top:40px}.detail-eyebrow{margin-top:28px!important}.detail-help{margin-top:16px}.topic-bottom{margin-top:18px}.guardian-help{display:block;margin-top:6px}.is-saved{background:var(--lime)!important}
 #main:focus{outline:none}#f-email{direction:ltr;text-align:start}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+.route-message:not([hidden]) {
+  position: fixed; inset-block-start: .6rem; inset-inline: 0; width: fit-content; max-width: calc(100% - 2rem);
+  margin-inline: auto; padding: .6rem 1rem; z-index: 150; border: 1px solid #b5c7da;
+  border-radius: .6rem; background: #fff; color: #183451; box-shadow: 0 2px 12px #18345124;
+}
+.route-message a, .route-message button { color: #123fa7; margin-inline-start: .5rem; }
+.route-message button { padding: .35rem .7rem; cursor: pointer; }

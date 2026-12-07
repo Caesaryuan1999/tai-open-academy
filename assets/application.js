@@ -164,7 +164,6 @@
     const term=String(query||'').trim().toLocaleLowerCase();
     return choices.filter(([value,label])=>value===selected||!term||(value+' '+label).toLocaleLowerCase().includes(term));
   }
-  const isPersonalMinor = data => data.role !== 'organization' && isMinor(data.age);
   const string = value => typeof value === 'string' ? value : '';
   function allowedCourses(data, courses) {
     const list=Array.isArray(courses)?courses:Array.from({length:24},(_,i)=>({id:'c'+String(i+1).padStart(2,'0')}));
@@ -209,15 +208,6 @@
       if (!core.LANGUAGES.includes(data.language)) errors.language='requiredError';
       if (!FORMATS.includes(data.format)) errors.format='requiredError';
     }
-    if (step === 3) {
-      if (string(data.name).trim().length < 2 || string(data.name).length > 100) errors.name='nameError';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(string(data.email).trim()) || string(data.email).length>254) errors.email='emailError';
-      if (!core.COUNTRIES.includes(data.country)) errors.country='requiredError';
-      try { if (!data.timezone) throw new Error(); new Intl.DateTimeFormat('en',{timeZone:data.timezone}).format(); }
-      catch { errors.timezone='requiredError'; }
-      if (isPersonalMinor(data)&&(data.role!=='guardian'||data.guardian!==true)) errors.guardian='guardianError';
-      if (data.consent!==true) errors.consent='consentError';
-    }
     return errors;
   }
   function timezoneLabel(zone, locale, now=new Date()) {
@@ -236,20 +226,12 @@
     const copy=key=>COPY[language()][key] ?? offers()?.labels[language()]?.[key] ?? ctx.ui(key);
     const text=key=>escape(copy(key));
     const icon=name=>ctx.icon?ctx.icon(name):'';
-    const state={step:1,errors:{},complete:false,reference:'',manual:false,data:null};
-    const zoneCache=new Map();
-    const newData=()=>({role:'self',age:'',goalType:'',goal:'',teamSize:'',support:false,course:'',plan:'',language:language(),format:'unsure',name:'',email:'',country:'',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',guardian:false,consent:false});
+    const state={step:1,errors:{},complete:false,manual:false,data:null};
+    const access=()=>offers().publicAccess[language()];
+    const newData=()=>({role:'self',age:'',goalType:'',goal:'',teamSize:'',support:false,course:'',plan:'',language:language(),format:'unsure'});
     state.data=newData();
     const changed=focus=>{if(ctx.changed)ctx.changed(focus);};
     const nameOfCourse=id=>ctx.courses().find(course=>course.id===id)?.title||ctx.ui('notProvided');
-    const nameOfRegion=code=>{try{return ctx.regionName(code);}catch{return code;}};
-    const labelOfZone=zone=>{const key=language()+'|'+zone;if(!zoneCache.has(key))zoneCache.set(key,timezoneLabel(zone,language()));return zoneCache.get(key);};
-    function timezoneOptions() {
-      let zones;
-      try { zones=Intl.supportedValuesOf('timeZone'); }
-      catch { zones=['America/New_York','America/Los_Angeles','America/Sao_Paulo','Europe/London','Europe/Paris','Europe/Moscow','Asia/Shanghai','Asia/Tokyo','Asia/Kolkata','Asia/Dubai','Africa/Johannesburg','Australia/Sydney']; }
-      return [...new Set([state.data.timezone,'UTC',...zones])].filter(Boolean);
-    }
     function syncCourse() {
       if(!(state.manual&&allowedCourses(state.data,ctx.courses()).includes(state.data.course))){
         state.manual=false;
@@ -268,14 +250,11 @@
     function select(key, values, labels, blank=false) {
       return `<select id="v2-${key}" data-v2-field="${key}" required${errorAttributes(key)}>${options(values,labels,state.data[key],blank)}</select>`;
     }
-    function input(key, type, placeholder) {
-      return `<input id="v2-${key}" data-v2-field="${key}" type="${type}" value="${escape(state.data[key])}" maxlength="${key==='email'?254:100}" placeholder="${text(placeholder)}" autocomplete="off"${key==='email'?' dir="ltr"':''} required${errorAttributes(key)}>`;
-    }
     function field(key, label, control, full=false, help='', required=true) {
       return `<div class="field${full?' full':''}${state.errors[key]?' error':''}"><label for="v2-${key}">${text(label)} ${required?'<span aria-hidden="true">*</span>':`<small>(${text('optional')})</small>`}</label>${control}${help?`<p class="help">${text(help)}</p>`:''}${errorMessage(key)}</div>`;
     }
-    function checkbox(key,label,help='') {
-      return `<div class="check-field"><input type="checkbox" id="v2-${key}" data-v2-field="${key}"${state.data[key]?' checked':''}${key==='guardian'||key==='consent'?' required':''}${errorAttributes(key)}><label for="v2-${key}">${text(label)}${help?`<span class="help guardian-help">${text(help)}</span>`:''}</label></div>${errorMessage(key)}`;
+    function supportOption() {
+      return `<div class="check-field"><input type="checkbox" id="v2-support" data-v2-field="support"${state.data.support?' checked':''}><label for="v2-support">${text('support')}<span class="help">${text('supportHint')}</span></label></div>`;
     }
     function roles() {
       const selected=state.data.role;
@@ -285,7 +264,7 @@
       const data=state.data; const team=data.role==='organization';
       const ageValues=data.role==='guardian'?AGES.slice(0,3):AGES;
       const ageLabels=ageValues.map(age=>AGE_LABELS[AGES.indexOf(age)]);
-      return `<h2 id="v2-step-title" tabindex="-1">${text('goalTitle')}</h2><p class="intro">${text('goalBody')}</p>${roles()}<div class="form-grid">${field('goalType','priority',select('goalType',GOALS,copy('goalLabels'),true),true)}${team?field('teamSize','teamSize',select('teamSize',TEAM_SIZES,TEAM_SIZES,true),true):field('age','age',select('age',ageValues,ageLabels,true),true,'ageHint')}${field('goal',team?'teamGoal':'personalGoal',`<textarea id="v2-goal" data-v2-field="goal" maxlength="1000" placeholder="${text('goalPlaceholder')}"${team?' required':''}${errorAttributes('goal')}>${escape(data.goal)}</textarea>`,true,team?'teamHint':'',team)}</div>${checkbox('support','support','supportHint')}`;
+      return `<h2 id="v2-step-title" tabindex="-1">${text('goalTitle')}</h2><p class="intro">${escape(access().goal)}</p>${roles()}<div class="form-grid">${field('goalType','priority',select('goalType',GOALS,copy('goalLabels'),true),true)}${team?field('teamSize','teamSize',select('teamSize',TEAM_SIZES,TEAM_SIZES,true),true):field('age','age',select('age',ageValues,ageLabels,true),true,'ageHint')}${field('goal',team?'teamGoal':'personalGoal',`<textarea id="v2-goal" data-v2-field="goal" maxlength="1000" placeholder="${text('goalPlaceholder')}"${team?' required':''}${errorAttributes('goal')}>${escape(data.goal)}</textarea>`,true,team?'teamHint':'',team)}</div>${supportOption()}`;
     }
     function reason() {
       const data=state.data;
@@ -308,12 +287,6 @@
       if(selectedOffer())rows.push(['selectedOffer',offerText()]);
       return `<div class="review-block"><div class="review-block-head"><h3>${text('learningSummary')}</h3>${!state.complete?`<button type="button" data-v2-action="edit" data-v2-step="1">${text('edit')}</button>`:''}</div><dl>${rows.map(([key,value])=>`<dt>${text(key)}</dt><dd>${escape(value)}</dd>`).join('')}</dl></div>`;
     }
-    function contactStep() {
-      const regions=core.COUNTRIES.map(code=>[code,nameOfRegion(code)]).sort((a,b)=>a[1].localeCompare(b[1],language()));
-      const zones=timezoneOptions();
-      const search=key=>`<label class="choice-search-label" for="v2-search-${key}">${text(key==='country'?'searchCountry':'searchTimezone')}</label><input id="v2-search-${key}" type="search" data-v2-search="${key}" autocomplete="off" aria-controls="v2-${key}" aria-describedby="v2-search-hint-${key}"><p class="help" id="v2-search-hint-${key}">${text('searchHint')}</p>`;
-      return `<h2 id="v2-step-title" tabindex="-1">${text('contactTitle')}</h2><p class="intro">${text('contactBody')}</p><details class="application-review"><summary>${text('learningSummary')}</summary>${learningSummary()}</details><div class="form-grid">${field('name','name',input('name','text','namePlaceholder'))}${field('email','email',input('email','email','emailPlaceholder'))}${field('country','country',search('country')+select('country',regions.map(region=>region[0]),regions.map(region=>region[1]),true),true,'globalNote')}${field('timezone','timezone',search('timezone')+select('timezone',zones,zones.map(labelOfZone)),true)}</div>${isPersonalMinor(state.data)?checkbox('guardian','guardian','guardianHint'):''}${checkbox('consent','consent')}`;
-    }
     function selectedSummary() {
       const data=state.data;
       if(!data.course)return `<section class="selected-pathway pathway-pending" data-pathway-state="pending"><p>${text('pendingTitle')}</p><p class="help">${text('pendingBody')}</p></section>`;
@@ -321,15 +294,15 @@
     }
     function completed() {
       const data=state.data;
-      return `<section class="success"><div class="success-icon">${icon('check')}</div><h2 id="v2-step-title" tabindex="-1">${text('successTitle')}</h2><p>${text('successBody')}</p><p class="reference">${text('demoReference')} · <bdi>${escape(state.reference)}</bdi></p><div class="application-complete-actions"><a class="btn" href="#/task/${previewTask(data.course,ctx.courses())}">${text('startTask')}${icon('arrow')}</a><button type="button" class="btn secondary" data-v2-action="download">${icon('download')}${text('download')}</button><button type="button" class="text-link" data-v2-action="restart">${text('restart')}</button></div></section>${learningSummary()}<div class="review-block"><h3>${text('contactReview')}</h3><dl><dt>${text('name')}</dt><dd>${escape(data.name)}</dd><dt>${text('email')}</dt><dd><bdi>${escape(data.email)}</bdi></dd><dt>${text('country')}</dt><dd>${escape(nameOfRegion(data.country))}</dd><dt>${text('timezone')}</dt><dd>${escape(labelOfZone(data.timezone))}</dd></dl></div>`;
+      return `<section class="success"><div class="success-icon">${icon('check')}</div><h2 id="v2-step-title" tabindex="-1">${escape(access().summary)}</h2><p>${escape(access().success)}</p><div class="application-complete-actions"><a class="btn" href="#/task/${previewTask(data.course,ctx.courses())}">${text('startTask')}${icon('arrow')}</a><button type="button" class="btn secondary" data-v2-action="download">${icon('download')}${text('download')}</button><button type="button" class="text-link" data-v2-action="restart">${text('restart')}</button></div></section>${learningSummary()}`;
     }
     function html() {
       const alert=Object.keys(state.errors).length?`<div class="form-alert" role="alert">${text('requiredError')}</div>`:'';
-      const steps=copy('steps').map((label,index)=>`<li class="${state.step===index+1?'active':state.step>index+1?'done':''}"${state.step===index+1?' aria-current="step"':''}><span class="step-number">${index+1}</span>${escape(label)}</li>`).join('');
-      return `<main id="main" tabindex="-1"><section class="wrap apply-layout"><aside class="apply-intro"><p class="eyebrow">${text('prototype')}</p><h1>${text('title')}</h1><p>${text('body')}</p>${selectedSummary()}<div class="notice">${icon('info')}<p>${text('demoOnly')}</p></div></aside><div class="form-shell">${state.complete?completed():`<ol class="steps" aria-label="${text('navApply')}">${steps}</ol><form id="v2-application" novalidate>${alert}${state.step===1?goalStep():state.step===2?learningStep():contactStep()}<div class="form-actions">${state.step>1?`<button type="button" class="btn secondary" data-v2-action="previous">${icon('back')}${text('back')}</button>`:''}<button type="submit" class="btn">${text(state.step===3?'submit':'next')}${icon('arrow')}</button></div></form>`}</div></section></main>`;
+      const steps=copy('steps').slice(0,2).map((label,index)=>`<li class="${state.step===index+1?'active':state.step>index+1?'done':''}"${state.step===index+1?' aria-current="step"':''}><span class="step-number">${index+1}</span>${escape(label)}</li>`).join('');
+      return `<main id="main" tabindex="-1"><section class="wrap apply-layout"><aside class="apply-intro"><p class="eyebrow">${text('prototype')}</p><h1>${escape(access().pathway)}</h1><p>${escape(access().pathwayResult)}</p>${selectedSummary()}<div class="notice">${icon('info')}<p>${text('demoOnly')}</p></div></aside><div class="form-shell">${state.complete?completed():`<ol class="steps" aria-label="${text('navApply')}">${steps}</ol><form id="v2-application" novalidate>${alert}${state.step===1?goalStep():learningStep()}<div class="form-actions">${state.step===1?`<button type="button" class="btn secondary" data-v2-action="example">${escape(access().example)}</button>`: ''}${state.step>1?`<button type="button" class="btn secondary" data-v2-action="previous">${icon('back')}${text('back')}</button>`:''}<button type="submit" class="btn">${state.step===2?escape(access().finish):text('next')}${icon('arrow')}</button></div></form>`}</div></section></main>`;
     }
     function focusFor(key) {return key==='role'?'v2-role-'+(ROLES.includes(state.data.role)?state.data.role:'self'):'v2-'+key;}
-    function reset() {state.data=newData();state.step=1;state.errors={};state.complete=false;state.reference='';state.manual=false;}
+    function reset() {state.data=newData();state.step=1;state.errors={};state.complete=false;state.manual=false;}
     function setCourse(id,plan='') {
       if (!validCourse(id)) return;
       state.data.course=id;
@@ -337,7 +310,7 @@
       if(state.data.plan)state.data.format=plan==='mentor'?'group':'self';
       state.manual=true;
       syncCourse();
-      if(state.complete){state.complete=false;state.step=1;state.data.consent=false;state.reference='';}
+      if(state.complete){state.complete=false;state.step=1;}
       delete state.errors.course;
     }
     function summaryText() {
@@ -345,9 +318,9 @@
       const pairs=[['role',ctx.ui('roles')[ROLES.indexOf(data.role)]],['priority',copy('goalLabels')[GOALS.indexOf(data.goalType)]]];
       if(data.role==='organization')pairs.push(['teamSize',data.teamSize]);
       else pairs.push(['age',AGE_LABELS[AGES.indexOf(data.age)]]);
-      pairs.push(['goal',data.goal||ctx.ui('notProvided')],['courseChoice',nameOfCourse(data.course)],['preferredLanguage',NAMES[data.language]],['format',copy('recordedFormats')[FORMATS.indexOf(data.format)]],['support',ctx.ui(data.support?'yes':'no')],['name',data.name],['email',data.email],['country',nameOfRegion(data.country)],['timezone',labelOfZone(data.timezone)]);
+      pairs.push(['goal',data.goal||ctx.ui('notProvided')],['courseChoice',nameOfCourse(data.course)],['preferredLanguage',NAMES[data.language]],['format',copy('recordedFormats')[FORMATS.indexOf(data.format)]],['support',ctx.ui(data.support?'yes':'no')]);
       const q=selectedOffer();if(q)pairs.push(['selectedOffer',offerText()]);
-      return ['TAI Open Academy',copy('demoReference')+': '+state.reference,copy('successBody'),'',...pairs.map(([key,value])=>copy(key)+': '+value),...(q?['',copy(q.kind==='mentor'?'pilotIncludes':'recordedScope'),copy('quoteNotice')]:[]),'',copy('demoNotice')].join('\n');
+      return ['TAI Open Academy',access().summary,access().success,'',...pairs.map(([key,value])=>copy(key)+': '+value),...(q?['',copy(q.kind==='mentor'?'pilotIncludes':'recordedScope'),copy('quoteNotice')]:[]),'',copy('demoOnly')].join('\n');
     }
     function download() {
       const summary=summaryText();
@@ -361,8 +334,13 @@
         const control=target.closest?.('[data-v2-action]');
         if(!control)return false;
         const action=control.dataset.v2Action;
-        if(!['previous','edit','restart','download'].includes(action))return false;
+        if(!['example','previous','edit','restart','download'].includes(action))return false;
         event.preventDefault?.();
+        if(action==='example'){
+          const {course,plan,format}=state.data;
+          state.data={...newData(),role:'self',age:'25-39',goalType:course==='c17'?'engineering':course==='c13'?'create':'basics',course,plan,format};
+          state.errors={};syncCourse();state.step=2;changed('v2-step-title');
+        }
         if(action==='previous'){state.step=Math.max(1,state.step-1);state.errors={};changed('v2-step-title');}
         if(action==='edit'){state.step=Number(control.dataset.v2Step)===2?2:1;state.errors={};changed('v2-step-title');}
         if(action==='restart'){reset();changed('v2-step-title');}
@@ -370,32 +348,25 @@
         return true;
       }
       if(kind==='input'||kind==='change') {
-        const search=target.dataset?.v2Search;
-        if(kind==='input'&&['country','timezone'].includes(search)){
-          const choices=search==='country'?core.COUNTRIES.map(code=>[code,nameOfRegion(code)]).sort((a,b)=>a[1].localeCompare(b[1],language())):timezoneOptions().map(zone=>[zone,labelOfZone(zone)]);
-          const filtered=filterChoices(choices,target.value,state.data[search]),control=root.document?.getElementById?.('v2-'+search);
-          if(control)control.innerHTML=options(filtered.map(item=>item[0]),filtered.map(item=>item[1]),state.data[search],true);
-          return true;
-        }
         const fieldName=target.dataset?.v2Field;
         if(fieldName==='plan'||!Object.prototype.hasOwnProperty.call(state.data,fieldName))return false;
-        const boolean=['guardian','consent','support'].includes(fieldName);
+        const boolean=fieldName==='support';
         state.data[fieldName]=boolean?target.checked===true:string(target.value);
         if(kind==='input')return true;
         delete state.errors[fieldName];
-        if(fieldName==='role'){state.data.age='';state.data.guardian=false;syncCourse();changed(focusFor('role'));}
-        else if(fieldName==='age'||fieldName==='goalType'){if(fieldName==='age')state.data.guardian=false;syncCourse();changed(focusFor(fieldName));}
+        if(fieldName==='role'){state.data.age='';syncCourse();changed(focusFor('role'));}
+        else if(fieldName==='age'||fieldName==='goalType'){syncCourse();changed(focusFor(fieldName));}
         else if(fieldName==='course'){state.manual=true;syncCourse();changed('v2-course');}
         else if(fieldName==='language'||fieldName==='format'){changed(focusFor(fieldName));}
         return true;
       }
       if(kind==='submit'&&target.id==='v2-application') {
         event.preventDefault?.();
-        const steps=state.step===3?[1,2,3]:[state.step];
+        const steps=state.step===2?[1,2]:[1];
         for(const step of steps){const errors=validate(step,state.data,ctx.courses());if(Object.keys(errors).length){state.step=step;state.errors=errors;changed(focusFor(Object.keys(errors)[0]));return true;}}
         state.errors={};
-        if(state.step<3){if(state.step===1)syncCourse();state.step++;changed('v2-step-title');}
-        else{state.complete=true;state.reference='TAI-DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase();changed('v2-step-title');}
+        if(state.step===1){syncCourse();state.step=2;changed('v2-step-title');}
+        else{state.complete=true;changed('v2-step-title');}
         return true;
       }
       return false;

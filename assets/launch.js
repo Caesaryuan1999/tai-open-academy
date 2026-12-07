@@ -21,13 +21,14 @@
     const criteria=item=>`<dl class="launch-criteria"><dt>${e(copy().nextLabel)}</dt><dd>${e(item.next)}</dd><dt>${e(copy().acceptLabel)}</dt><dd>${e(item.accept)}</dd></dl>`;
     function renderStatus() {
       const t=copy();
-      const items=t.capabilities.filter(item=>state.filter==='all'||item.state===state.filter);
-      return start()+heading(t.statusTitle,t.statusBody)+
-        `<p class="notice">${e(t.approval)}</p><section aria-labelledby="launch-capabilities"><h2 id="launch-capabilities">${e(t.capabilitiesTitle)}</h2>`+
-        `<div class="launch-filter" role="group" aria-label="${e(t.filterLabel)}">${Object.entries(t.filters).map(([key,label])=>`<button type="button" class="btn secondary" data-launch-action="filter" data-launch-value="${key}" aria-pressed="${state.filter===key}">${e(label)}</button>`).join('')}</div>`+
-        `<div class="launch-status-grid" aria-live="polite">${items.map(item=>`<article class="launch-status-card" data-capability-state="${item.state}"><span class="badge">${e(t.filters[item.state])}</span><h3>${e(item.title)}</h3><p>${e(item.body)}</p><details><summary>${e(t.nextLabel)}</summary>${criteria(item)}</details></article>`).join('')}</div></section>`+
+      const access=root.TAI_OFFERS.publicAccess[language()];
+      const entries=[['film','#/studio/c13'],['tasks','#/courses?view=practice'],['study','#/study'],['examples','#/ai'],['pathway','#/apply']];
+      return start()+heading(access.status,access.updated+' · 2026-12-07')+
+        `<section aria-labelledby="launch-capabilities"><h2 id="launch-capabilities">${e(access.now)}</h2><div class="launch-status-grid">${entries.map(([key,href])=>`<article class="launch-status-card" data-public-capability="${key}"><h3><a href="${href}">${e(access[key])}</a></h3><p>${e(access[key+'Result'])}</p></article>`).join('')}</div></section>`+
+        `<section aria-labelledby="launch-planned"><h2 id="launch-planned">${e(access.planned)}</h2><p>${e(access.future)}</p><a href="#/membership">${e(root.TAI_OFFERS.labels[language()].pilotPreview)}</a></section>`+
+        `<details class="v8-status-more" data-development-archive><summary>${e(access.archive)}</summary><p>${e(access.history)}</p><div class="launch-status-grid">${t.capabilities.map(item=>`<article class="launch-status-card"><span class="badge">${e(t.filters[item.state])}</span><h3>${e(item.title)}</h3><p>${e(item.body)}</p></article>`).join('')}</div>`+
         `<details class="v8-status-more"><summary id="launch-decisions">${e(t.decisionsTitle)}</summary><div class="launch-decision-list">${t.decisions.map(item=>`<details class="launch-decision" data-decision-id="${e(item.id)}"><summary><bdi>${e(item.id)}</bdi> ${e(item.title)}</summary><p>${e(item.body)}</p>${criteria(item)}</details>`).join('')}</div></details>`+
-        `<details class="v8-status-more"><summary id="launch-phases">${e(t.phasesTitle)}</summary><p>${e(t.phasesNotice)}</p><ol class="launch-phases">${t.phases.map(item=>`<li><h3>${e(item.title)}</h3><p>${e(item.body)}</p><p><strong>${e(t.acceptLabel)}</strong> ${e(item.accept)}</p></li>`).join('')}</ol></details></div>`;
+        `<details class="v8-status-more"><summary id="launch-phases">${e(t.phasesTitle)}</summary><p>${e(t.phasesNotice)}</p><ol class="launch-phases">${t.phases.map(item=>`<li><h3>${e(item.title)}</h3><p>${e(item.body)}</p><p><strong>${e(t.acceptLabel)}</strong> ${e(item.accept)}</p></li>`).join('')}</ol></details></details></div>`;
     }
     function exampleResult() {
       const t=copy(),sample=t.examples.find(item=>item.id===state.example);

@@ -8,11 +8,11 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#f7faff">
   <title>TAI Open Academy</title>
-  <link rel="icon" type="image/png" href="assets/tai-brand-user-v12.png">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="icon" type="image/png" href="assets/academy-wordmark.png">
+  <link rel="stylesheet" href="assets/styles.css?v=2fe3d4c06f">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/launch.css">
-  <link rel="stylesheet" href="assets/learning-ai.css">
+  <template data-pages="ai ai-demo"><link rel="stylesheet" href="assets/learning-ai.css"></template>
   <link rel="stylesheet" href="assets/motion.css">
   <link rel="stylesheet" href="assets/neural.css">
   <link rel="stylesheet" href="assets/polish.css">
@@ -20,26 +20,26 @@
   <link rel="stylesheet" href="assets/v8.css">
   <link rel="stylesheet" href="assets/v8-home.css">
   <link rel="stylesheet" href="assets/v8-academics.css">
-  <link rel="stylesheet" href="assets/v8-forms.css">
+  <template data-pages="ai ai-demo apply"><link rel="stylesheet" href="assets/v8-forms.css"></template>
   <link rel="stylesheet" href="assets/v9-light.css">
   <link rel="stylesheet" href="assets/v9-home.css?v=6e3814e098">
-  <link rel="stylesheet" href="assets/v9-academics.css?v=8186b244c4">
-  <link rel="stylesheet" href="assets/v9-forms.css">
+  <link rel="stylesheet" href="assets/v9-academics.css?v=aa93e0fd45">
+  <template data-pages="ai ai-demo apply"><link rel="stylesheet" href="assets/v9-forms.css"></template>
   <link rel="stylesheet" href="assets/lumo.css">
   <script defer src="assets/share-demo.js"></script>
-  <script defer src="assets/logic.js?v=bc038f661f"></script>
+  <script defer src="assets/logic.js?v=dcbff64f7a"></script>
   <script defer src="assets/content.js"></script>
-  <script defer src="assets/ui.js"></script>
-  <script defer src="assets/experience.js"></script>
-  <script defer src="assets/application.js"></script>
+  <script defer src="assets/ui.js?v=19ec87d86f"></script>
+  <script defer src="assets/experience.js?v=1d1603fa08"></script>
+  <template data-pages="apply"><script src="assets/application.js?v=db06a24cee"></script></template>
   <script defer src="assets/commerce.js"></script>
   <script defer src="assets/curriculum.js"></script>
-  <script defer src="assets/offers.js"></script>
-  <script defer src="assets/launch-data.js"></script>
-  <script defer src="assets/launch.js"></script>
-  <script defer src="assets/learning-ai-data.js"></script>
-  <script defer src="assets/share-demo-copy.js"></script>
-  <script defer src="assets/learning-ai.js"></script>
+  <script defer src="assets/offers.js?v=95b37a3999"></script>
+  <template data-pages="status"><script src="assets/launch-data.js"></script></template>
+  <template data-pages="status" data-after="launch-data.js"><script src="assets/launch.js?v=21190a7ecd"></script></template>
+  <template data-pages="ai ai-demo"><script src="assets/learning-ai-data.js?v=588e2dfdb6"></script></template>
+  <template data-pages="ai ai-demo" data-after="learning-ai-data.js"><script src="assets/share-demo-copy.js"></script></template>
+  <template data-pages="ai ai-demo" data-after="share-demo-copy.js"><script src="assets/learning-ai.js?v=a63eba464a"></script></template>
   <script defer src="assets/motion-data.js"></script>
   <script defer src="assets/motion.js"></script>
   <script defer src="assets/neural-core.js"></script>
@@ -48,27 +48,29 @@
   <script defer src="assets/playground.js"></script>
   <script defer src="assets/lightfield.js"></script>
   <script defer src="assets/lumo-motion.js"></script>
-  <script defer src="assets/lumo.js?v=c115b36d3d"></script>
+  <script defer src="assets/lumo.js?v=f2c3ac6b0a"></script>
   <script defer src="assets/v8-home.js?v=076a618081"></script>
-  <script defer src="assets/v8-academics.js?v=3841aed2fb"></script>
-  <script defer src="assets/v8-community.js?v=632f33b0da"></script>
-  <link rel="stylesheet" href="assets/forum.css">
-  <script defer src="assets/forum-copy.js"></script>
-  <script defer src="assets/forum-core.js"></script>
-  <script defer src="assets/forum.js"></script>
-  <link rel="stylesheet" href="assets/depth-practice.css?v=e710bb269c">
-  <script defer src="assets/depth-practice.js?v=c8704919ae"></script>
-  <script defer src="assets/task-drafts.js?v=96ce9632d5"></script>
-  <script defer src="assets/task-scope.js"></script>
-  <link rel="stylesheet" href="assets/film-studio.css?v=0ca9eace18">
-  <link rel="stylesheet" href="assets/study-desk.css?v=4d488e7005">
-  <link rel="stylesheet" href="assets/film-sample.css?v=86312eb389">
-  <script defer src="assets/film-sample.js?v=a102f721c4"></script>
-  <script defer src="assets/study-desk.js?v=386e76b1b9"></script>
-  <script defer src="assets/film-studio.js?v=a3b899b53b"></script>
-  <script defer src="assets/app.js?v=99e4c41b09"></script>
+  <script defer src="assets/v8-academics.js?v=7ef970bbc1"></script>
+  <template data-pages="research topic about notfound privacy"><script src="assets/v8-community.js?v=632f33b0da"></script></template>
+  <template data-pages="research topic"><link rel="stylesheet" href="assets/forum.css"></template>
+  <template data-pages="research topic privacy"><script src="assets/forum-copy.js"></script></template>
+  <template data-pages="research topic"><script src="assets/forum-core.js"></script></template>
+  <template data-pages="research topic" data-after="forum-core.js"><script src="assets/forum.js"></script></template>
+  <template data-pages="task membership course courses"><link rel="stylesheet" href="assets/depth-practice.css?v=e710bb269c"></template>
+  <template data-pages="task"><script src="assets/depth-practice.js?v=c8704919ae"></script></template>
+  <script defer src="assets/task-drafts.js?v=ba0100e3ba"></script>
+  <template data-pages="task"><script src="assets/task-scope.js"></script></template>
+  <template data-pages="studio task-film"><link rel="stylesheet" href="assets/film-studio.css?v=fac926a1bf"></template>
+  <template data-pages="study studio task"><link rel="stylesheet" href="assets/study-desk.css?v=d2c3df66d3"></template>
+  <template data-pages="studio task"><link rel="stylesheet" href="assets/film-sample.css?v=86312eb389"></template>
+  <template data-pages="studio-shots"><script src="assets/film-sample.js?v=a102f721c4"></script></template>
+  <template data-pages="study studio task"><script src="assets/study-desk.js?v=d2630424ec"></script></template>
+  <template data-pages="studio study task-film"><script src="assets/film-studio.js?v=327a09edb2"></script></template>
+  <script defer src="assets/route-assets.js?v=54943b8041"></script>
+  <script defer src="assets/app.js?v=de1e5bc280"></script>
 </head>
 <body>
+  <div id="route-message" class="route-message" role="status" hidden></div>
   <div id="app"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="info-dialog" class="info-dialog" aria-labelledby="dialog-title"></dialog>

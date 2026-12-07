@@ -3,6 +3,7 @@
   const ids = ['c01', 'c21', 'c13', 'c17'];
   const prefix = 'tai-open-task-v1:';
   const consent = prefix + 'enabled';
+  let failedPreference = null;
   const snapshots = new Map();
   const empty = () => ({draft: '', checks: [], reference: '', reason: '', before: ''});
   const hasData = data => Boolean(data.draft || data.reference || data.reason || data.before || data.checks.length);
@@ -35,7 +36,9 @@
   function details(id) {
     const snap = snapshots.get(id) || {raw:null, updatedAt:0, status:'ready'};
     try {
-      if (!enabled()) return {...snap, enabled:false, status:snap.status==='failed'?'failed':'off'};
+      const active = enabled();
+      if (failedPreference !== null && failedPreference !== active) return {...snap, enabled:active, status:'failed'};
+      if (!active) return {...snap, enabled:false, status:snap.status==='failed'?'failed':'off'};
       if (snap.raw !== root.localStorage.getItem(prefix + id)) {
         return {...snap, enabled:true, status:snap.raw===undefined?'failed':'conflict'};
       }
@@ -69,8 +72,32 @@
     } catch { return false; }
   }
   function setEnabled(value) {
-    if (!value) return clearAll();
-    try {root.localStorage.setItem(consent, '1');return true;} catch {return false;}
+    let ok = false;
+    try {
+      if (value) {root.localStorage.setItem(consent, '1');ok=true;}
+      else ok=clearAll();
+    } catch { /* Keep the failure visible on the editor and learning desk. */ }
+    failedPreference = ok ? null : value;
+    return ok;
+  }
+
+  // Reading the dashboard must not replace an editor's last-seen snapshot.
+  function savingState() {
+    try {
+      const active = enabled();
+      if (failedPreference !== null && failedPreference !== active) return {status:'failed'};
+      if (!active) return {status:'off'};
+      for (const id of ids) {
+        if (snapshots.has(id)) {
+          const {status} = details(id);
+          if (status === 'conflict' || status === 'failed') return {status,id};
+        } else {
+          try {decode(root.localStorage.getItem(prefix + id));}
+          catch {return {status:'failed',id};}
+        }
+      }
+      return {status:'on'};
+    } catch {return {status:'failed'};}
   }
   function list() {
     const records = [];
@@ -95,5 +122,5 @@
     ar: ['انتقل إلى محرر المسودة','احفظ مسودات التمارين الأربعة تلقائياً على هذا الجهاز','تبقى المسودة في هذه الصفحة. نزّلها قبل إعادة التحميل أو فعّل الحفظ التلقائي.','الحفظ مفعّل. سيُحفظ التعديل التالي.','آخر حفظ','تمت استعادة المسودة','تعذّر الحفظ على الجهاز. نزّل عملك قبل المغادرة.','عُدّلت النسخة المحفوظة في علامة تبويب أخرى. يمكنك تنزيل النص الحالي.','تحميل النسخة المحفوظة','يؤدي إيقاف الحفظ إلى حذف النسخ المحفوظة للتمارين الأربعة من هذا الجهاز. يمكنك متابعة التحرير والتنزيل في علامة التبويب الحالية.','عدّل قالب البداية قبل مراجعة عملك.','تمرين محلي بلا إرسال أو تقييم.','الخطوة ١']
   };
   function labels(lang) {return copy[lang] || copy.en;}
-  root.TAI_TASK_DRAFTS = {empty, hasData, open, accept:open, save, details, setEnabled, clearAll, list, latest, prefix, labels};
+  root.TAI_TASK_DRAFTS = {empty, hasData, open, accept:open, save, details, setEnabled, savingState, clearAll, list, latest, prefix, labels};
 })(globalThis);

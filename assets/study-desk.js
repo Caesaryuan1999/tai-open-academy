@@ -176,6 +176,14 @@
   }
 
   function copy(lang) { return ui[lang] || ui.en; }
+  const deviceCopy = {
+    zh:{title:'本机保存设置',drafts:'练习草稿',on:'四个练习已开启本机自动保存。',off:'仅在当前标签页编辑；刷新前请开启保存或下载。',failed:'读写本机草稿失败。请在编辑器中下载仍可见的作品。',conflict:'另一个页面改过草稿。进入编辑器比较或下载当前文字。',manage:'打开草稿保存设置'},
+    en:{title:'Device saving settings',drafts:'Practice drafts',on:'Autosave is on for all four tasks.',off:'Edits stay in this tab. Turn on saving or download before reloading.',failed:'This browser could not read or save a draft. Download any available work in the editor.',conflict:'Another tab changed a draft. Open the editor to review or download your text.',manage:'Open draft saving settings'},
+    fr:{title:'Enregistrement sur cet appareil',drafts:'Brouillons des exercices',on:'La sauvegarde automatique est activée pour les quatre exercices.',off:'Les modifications restent dans cet onglet. Activez la sauvegarde ou téléchargez le texte avant d’actualiser.',failed:'La lecture ou la sauvegarde a échoué. Téléchargez le travail encore accessible dans l’éditeur.',conflict:'Un autre onglet a modifié un brouillon. Ouvrez l’éditeur pour vérifier ou télécharger votre texte.',manage:'Ouvrir les réglages des brouillons'},
+    es:{title:'Guardado en este dispositivo',drafts:'Borradores de ejercicios',on:'Los cuatro ejercicios tienen el guardado automático activado.',off:'El texto se conserva en esta pestaña. Activa el guardado o descárgalo antes de recargar.',failed:'El navegador no pudo leer o guardar un borrador. Descarga el trabajo disponible en el editor.',conflict:'Otra pestaña modificó un borrador. Abre el editor para revisar o descargar tu texto.',manage:'Abrir los ajustes de borradores'},
+    ru:{title:'Сохранение на устройстве',drafts:'Черновики заданий',on:'Автосохранение включено для всех четырёх заданий.',off:'Текст хранится в этой вкладке. Перед обновлением включите сохранение или скачайте текст.',failed:'Не удалось прочитать или сохранить черновик. Скачайте доступный текст в редакторе.',conflict:'Черновик изменён в другой вкладке. Откройте редактор для проверки или скачивания текста.',manage:'Открыть настройки черновиков'},
+    ar:{title:'إعدادات الحفظ على الجهاز',drafts:'مسودات التمارين',on:'الحفظ التلقائي مفعّل للتمارين الأربعة.',off:'تبقى تعديلاتك في علامة التبويب هذه. فعّل الحفظ أو نزّل النص قبل تحديث الصفحة.',failed:'تعذّرت قراءة المسودة أو حفظها. نزّل العمل المتاح من المحرر.',conflict:'تغيّرت مسودة في علامة تبويب أخرى. افتح المحرر لمراجعة النص أو تنزيله.',manage:'فتح إعدادات حفظ المسودات'}
+  };
   const esc = value => root.TAI.escapeHtml(value);
   const lessonUrl = id => '#/studio/c13/' + id;
 
@@ -184,6 +192,18 @@
     const notice = readFailed || actionFailed ? t.failed : (consent ? t.on : t.off);
     return `<label class="sd-choice"><input data-study-save type="checkbox"${consent ? ' checked' : ''}><span>${esc(t.save)}</span></label>
       <p class="sd-note" data-study-notice role="status">${esc(notice)}</p>`;
+  }
+
+  function editorSettings(lang) {
+    read();
+    return `<div class="sd-editor-setting" data-study-lang="${esc(lang)}"><div data-study-part="settings">${settings(lang)}</div></div>`;
+  }
+
+  function draftSetting(lang) {
+    const t = deviceCopy[lang];
+    const {status,id='c13'} = root.TAI_TASK_DRAFTS.savingState();
+    return `<strong>${esc(t.drafts)}</strong><p class="sd-note" data-draft-setting="${status}" role="status">${esc(t[status])}</p>
+      <a class="sd-link" href="#/task/${id}?settings=drafts">${esc(t.manage)}</a>`;
   }
 
   function completion(lang,id) {
@@ -247,13 +267,14 @@
       <div class="wrap sd-layout"><h1>${esc(t.desk)}</h1><div class="sd-columns">
       <section class="sd-course" data-study-part="summary">${lessonSummary(lang)}</section>
       <section class="sd-drafts"><h2>${esc(t.drafts)}</h2><div data-study-part="drafts" data-study-drafts>${draftsList(lang)}</div></section>
-      </div><section class="sd-device"><h2>${esc(t.setting)}</h2><div data-study-part="settings">${settings(lang)}</div></section>
+      </div><section class="sd-device"><h2>${esc(deviceCopy[lang].title)}</h2><div class="sd-saving-grid">
+      <div data-study-part="settings">${settings(lang)}</div><div data-study-part="draftSetting">${draftSetting(lang)}</div></div></section>
       </div></main>`;
   }
 
   function refresh() {
     read();
-    const views = {summary:lessonSummary, drafts:draftsList, settings, completion};
+    const views = {summary:lessonSummary, drafts:draftsList, settings, completion, draftSetting};
     for (const node of document.querySelectorAll('[data-study-part]')) {
       const context = node.closest('[data-study-lang]').dataset;
       const focusables = 'a,button,input';
@@ -302,5 +323,5 @@
     refresh();
   });
   root.addEventListener('pageshow',refresh);
-  root.TAI_STUDY_DESK = {render,lessonControls,visit};
+  root.TAI_STUDY_DESK = {render,lessonControls,visit,editorSettings};
 })(globalThis);
