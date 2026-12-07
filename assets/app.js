@@ -215,12 +215,12 @@
   history.replaceState({...history.state,taiCatalogCard:mark},'');
   catalogDeparture={from:location.hash,to:link.hash};
  },true);
- window.addEventListener('hashchange',event=>{
+ function recordCatalogArrival(){
   const trip=catalogDeparture;catalogDeparture=null;
-  if(trip&&new URL(event.oldURL).hash===trip.from&&location.hash===trip.to){
+  if(trip&&state.route.page==='courses'&&location.hash===trip.to){
    history.replaceState({...history.state,taiCatalogOrigin:trip.from},'');
   }
- });
+ }
  function restoreCatalogPosition(){
   if(state.route.page!=='courses')return false;
   const mark=history.state?.taiCatalogCard;
@@ -425,8 +425,36 @@
    retry.focus({preventScroll:true});
   });
  }
- window.addEventListener('hashchange',()=>{
-  if(location.hash!=='#main')enterRoute(true);
+ function visitHistoryEntry(){
+  if(location.hash==='#main')return;
+  recordCatalogArrival();
+  // Back can revisit an older language query in the same document. Keep the
+  // chosen interface language and make the restored URL reload in that language.
+  const url=new URL(location.href);
+  if(url.searchParams.has('lang')&&url.searchParams.get('lang')!==state.lang){
+   url.searchParams.set('lang',state.lang);
+   history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }
+  enterRoute(true);
+ }
+ let traversal=null;
+ window.addEventListener('popstate',()=>{
+  const entry={href:location.href,rendered:false};
+  traversal=entry;
+  // The browser may restore native scroll after popstate. Apply our card
+  // position afterwards, even for traversals that never emit hashchange.
+  setTimeout(()=>{
+   if(traversal!==entry||location.href!==entry.href)return;
+   entry.rendered=true;
+   visitHistoryEntry();
+  },0);
+ });
+ window.addEventListener('hashchange',event=>{
+  // Fragment traversals often dispatch both events. A traversal that also
+  // changes the query can dispatch popstate alone.
+  if(event.newURL!==location.href)return;
+  if(!traversal?.rendered||traversal.href!==event.newURL)visitHistoryEntry();
+  traversal=null;
  });
  enterRoute(false);
 })();
